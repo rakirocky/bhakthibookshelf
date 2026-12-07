@@ -357,6 +357,13 @@ const realErrors = (t) => t.errors.filter((e) => !/plugin is not implemented on 
 // per book, no cart/Razorpay, Subscribe sells the plan — whatever the
 // admin's "allow buying" switch says.
 {
+  // Until the products exist in Play Console the app hides prices, Buy and
+  // the plan page (read-only behaviour); check whichever state is live.
+  const live = await fetch(BASE + "/api/store/google/products").then((r) => r.json()).catch(() => ({}));
+  const liveIds = live.productIds ?? [];
+  const bookLive = liveIds.includes(`book_${book.id}`);
+  const planLive = liveIds.some((id) => id.startsWith("plan_"));
+  if (!liveIds.length) warn("Play products not live yet", "Play app hides prices/Buy/plan until products are created in Play Console");
   const t = await openTab({ platform: "android-play", width: 520 });
   await t.go("/books");
   // an earlier check may have left the ಕನ್ನಡ book-language chip on
@@ -367,18 +374,24 @@ const realErrors = (t) => t.errors.filter((e) => !/plugin is not implemented on 
     cards: document.querySelectorAll('.books-grid .price').length,
     cart: [...document.querySelectorAll('a[href="/cart"]')].some(a => a.getClientRects().length > 0),
     links: ${WEBSITE_LINKS} })`);
-  check("Play app: store mode, prices shown, no cart, no website links", lib.store && lib.app && lib.cards > 0 && lib.prices === lib.cards && !lib.cart && lib.links.length === 0, JSON.stringify(lib));
+  check(`Play app: store mode, prices ${liveIds.length ? "shown" : "hidden (no products yet)"}, no cart, no website links`,
+    lib.store && lib.app && lib.cards > 0 && lib.prices === (liveIds.length ? lib.cards : 0) && !lib.cart && lib.links.length === 0, JSON.stringify(lib));
   await t.go(`/books/${book.slug}`);
   const bp = await t.ev(`({ price: !!document.querySelector('.book-price')?.getClientRects().length,
     buttons: [...document.querySelectorAll('.book-actions a, .book-actions button')].filter(b => b.getClientRects().length).map(b => b.innerText.trim()) })`);
-  check("Play app book page (signed out): price + 'Sign in to buy', no Add to Cart / Razorpay buy",
-    bp.price && bp.buttons.some((b) => /sign in to buy|ಖರೀದಿಸಲು ಲಾಗಿನ್/i.test(b)) && !bp.buttons.some((b) => /add to cart|download full book/i.test(b)) && realErrors(t).length === 0,
+  check(bookLive ? "Play app book page (signed out): price + 'Sign in to buy', no Add to Cart / Razorpay buy"
+      : "Play app book page (signed out, product not live): no price, 'Sign in' to read, no buy buttons",
+    (bookLive
+      ? bp.price && bp.buttons.some((b) => /sign in to buy|ಖರೀದಿಸಲು ಲಾಗಿನ್/i.test(b))
+      : bp.price === (liveIds.length > 0) && bp.buttons.some((b) => /^sign in$|ಲಾಗಿನ್/i.test(b)) && !bp.buttons.some((b) => /buy|ಖರೀದಿ/i.test(b))) &&
+      !bp.buttons.some((b) => /add to cart|download full book/i.test(b)) && realErrors(t).length === 0,
     JSON.stringify(bp) + (realErrors(t)[0] ?? ""));
   await t.go("/cart", 4500);
   check("Play app: /cart → /downloads", (await t.ev("location.pathname")) === "/downloads");
   await t.go("/subscribe", 4500);
   const sub = await t.ev(`({ path: location.pathname, signIn: [...document.querySelectorAll('a[href^="/account/login"]')].some(a => a.getClientRects().length > 0) })`);
-  check("Play app: Subscribe page stays open (plan sold via Play)", sub.path === "/subscribe" && sub.signIn, JSON.stringify(sub));
+  check(planLive ? "Play app: Subscribe page stays open (plan sold via Play)" : "Play app: /subscribe → /downloads (plan not live on Play yet)",
+    planLive ? sub.path === "/subscribe" && sub.signIn : sub.path === "/downloads", JSON.stringify(sub));
   await t.close();
 }
 

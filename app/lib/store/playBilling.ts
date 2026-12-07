@@ -11,6 +11,7 @@
  */
 
 import type { PluginListenerHandle } from "@capacitor/core";
+import { useEffect, useState } from "react";
 
 type PlayPurchase = {
   purchaseToken: string;
@@ -104,6 +105,39 @@ async function verify(
   return data as
     | { status: "granted"; orderNumber?: string }
     | { status: "pending" };
+}
+
+// One request per page load: which products are live on Google Play.
+let availablePromise: Promise<Set<string>> | null = null;
+
+export function loadAvailableProducts(): Promise<Set<string>> {
+  availablePromise ??= fetch("/api/store/google/products", { cache: "no-store" })
+    .then((r) => r.json())
+    .then((d: { productIds?: string[] }) => new Set(d.productIds ?? []))
+    .catch(() => {
+      availablePromise = null; // retry on the next mount
+      return new Set<string>();
+    });
+  return availablePromise;
+}
+
+/**
+ * Whether this product can be bought on Google Play right now (it exists
+ * in Play Console and is active). null while loading. Until the products
+ * are created, Buy is hidden instead of failing on Google's sheet.
+ */
+export function usePlayProductAvailable(productId: string): boolean | null {
+  const [available, setAvailable] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadAvailableProducts().then((ids) => {
+      if (alive) setAvailable(ids.has(productId));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [productId]);
+  return available;
 }
 
 /** Buys one product (book_<id> or plan_<id>) through Google Play. */

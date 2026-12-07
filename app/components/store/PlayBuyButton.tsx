@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import Spinner from "@/app/components/ui/Spinner";
 import { useToast } from "@/app/context/ToastContext";
 import { useT } from "@/app/lib/i18n/I18nProvider";
-import { buyWithPlay, StoreError } from "@/app/lib/store/playBilling";
+import {
+  buyWithPlay,
+  StoreError,
+  usePlayProductAvailable,
+} from "@/app/lib/store/playBilling";
 
 /**
  * "Buy" inside the Play Store app: one product per tap (Play has no
@@ -21,6 +25,7 @@ export default function PlayBuyButton({
   returnTo,
   kind = "book",
   className = "btn btn-primary",
+  fallback = null,
 }: {
   productId: string;
   price: string | number;
@@ -29,11 +34,19 @@ export default function PlayBuyButton({
   returnTo: string;
   kind?: "book" | "plan";
   className?: string;
+  /** Shown instead of Buy when the product isn't live on Google Play. */
+  fallback?: ReactNode;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
   const { t } = useT();
   const [busy, setBusy] = useState<null | "opening" | "confirming">(null);
+  const available = usePlayProductAvailable(productId);
+
+  // Not (yet) created/active in Play Console: hide Buy rather than let
+  // Google's sheet fail. No price or web pointer either (Play policy).
+  if (available === false) return <>{fallback}</>;
+  if (available === null) return null; // brief: avoids a Buy flash
 
   if (!signedIn) {
     return (

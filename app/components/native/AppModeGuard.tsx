@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { isReadOnlyApp, isStoreApp } from "@/app/lib/offline/appMode";
+import { loadAvailableProducts } from "@/app/lib/store/playBilling";
 import { isIOSApp, isNativeApp } from "@/app/lib/offline/native";
 
 // Purchase pages have nothing to offer in the read-only app (see
@@ -54,18 +55,34 @@ export default function AppModeGuard() {
 
     document.documentElement.setAttribute("data-app", "");
 
-    // The Play Billing app sells the lifetime plan on /subscribe.
-    const blocked = isStoreApp()
-      ? WEB_ONLY_ROUTES.filter((r) => r !== "/subscribe")
-      : WEB_ONLY_ROUTES;
+    const onBlocked = (routes: string[]) =>
+      routes.some((r) => pathname === r || pathname?.startsWith(`${r}/`));
 
-    if (
-      blocked.some(
-        (r) => pathname === r || pathname?.startsWith(`${r}/`)
-      )
-    ) {
-      router.replace("/downloads");
+    if (!isStoreApp()) {
+      if (onBlocked(WEB_ONLY_ROUTES)) router.replace("/downloads");
+      return;
     }
+
+    // Play Billing app: prices and the lifetime plan (/subscribe) appear
+    // only once products are live on Google Play (data-store-open, see
+    // layout.css) — until then it behaves like the read-only app.
+    if (onBlocked(WEB_ONLY_ROUTES.filter((r) => r !== "/subscribe"))) {
+      router.replace("/downloads");
+      return;
+    }
+    let alive = true;
+    loadAvailableProducts().then((ids) => {
+      if (!alive) return;
+      const list = [...ids];
+      if (list.length) document.documentElement.setAttribute("data-store-open", "");
+      else document.documentElement.removeAttribute("data-store-open");
+      if (!list.some((id) => id.startsWith("plan_")) && onBlocked(["/subscribe"])) {
+        router.replace("/downloads");
+      }
+    });
+    return () => {
+      alive = false;
+    };
   }, [pathname, router]);
 
   return null;

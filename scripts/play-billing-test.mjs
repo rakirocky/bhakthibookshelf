@@ -40,6 +40,7 @@ const oidcJwk = { ...oidc.publicKey.export({ format: "jwk" }), kid: "test", alg:
 
 const purchases = new Map(); // token -> ProductPurchase (+ productId)
 const acks = new Map(); // token -> count
+let catalogue = []; // filled once the test book/plan ids are known
 let tokenCalls = 0;
 
 const fake = createServer(async (req, res) => {
@@ -55,6 +56,10 @@ const fake = createServer(async (req, res) => {
   }
   if (req.url === "/certs") return send(200, { keys: [oidcJwk] });
   if (req.headers.authorization !== "Bearer fake-access") return send(401, { error: "auth" });
+  // catalogue: one active book, one inactive book, the lifetime plan
+  if (req.url.startsWith(`/androidpublisher/v3/applications/${PKG}/oneTimeProducts?`)) {
+    return send(200, { oneTimeProducts: catalogue });
+  }
   const m = /^\/androidpublisher\/v3\/applications\/([^/]+)\/purchases\/products\/([^/]+)\/tokens\/([^/:]+)(:acknowledge)?$/.exec(req.url);
   if (!m || decodeURIComponent(m[1]) !== PKG) return send(404, { error: "nf" });
   const [, , pid, tok, ack] = m.map((x) => x && decodeURIComponent(x));
@@ -144,6 +149,18 @@ try {
 
   const { rows: [book] } = await db.query(`SELECT id, COALESCE(discount_price, price)::numeric AS price FROM books WHERE published ORDER BY id LIMIT 1`);
   const { rows: [plan] } = await db.query(`SELECT id, price FROM subscription_plans WHERE is_active ORDER BY id LIMIT 1`);
+
+  // which products the app may show Buy for
+  catalogue = [
+    { productId: `book_${book.id}`, purchaseOptions: [{ purchaseOptionId: "buy", state: "ACTIVE" }] },
+    { productId: "book_999999", purchaseOptions: [{ purchaseOptionId: "buy", state: "INACTIVE" }] },
+    { productId: `plan_${plan.id}`, purchaseOptions: [{ purchaseOptionId: "buy", state: "ACTIVE" }] },
+  ];
+  const prods = await api(null, "/api/store/google/products");
+  const ids = prods.data.productIds ?? [];
+  check("product list: active book + plan only (inactive left out)",
+    prods.status === 200 && prods.data.success && ids.length === 2 && ids.includes(`book_${book.id}`) && ids.includes(`plan_${plan.id}`) && !ids.includes("book_999999"),
+    JSON.stringify(prods.data));
 
   // account token
   const anon = await api(null, "/api/store/google/account");

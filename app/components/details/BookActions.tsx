@@ -66,6 +66,25 @@ export default function BookActions({
           price={book.discount_price ?? book.price}
           signedIn={signedIn}
           returnTo={`/books/${book.slug}`}
+          fallback={
+            signedIn ? (
+              <p style={{ margin: 0, color: "var(--color-text-secondary)" }}>
+                {t("book.notInLibrary")}
+              </p>
+            ) : (
+              <>
+                <p style={{ margin: 0, color: "var(--color-text-secondary)" }}>
+                  {t("book.signInToRead")}
+                </p>
+                <Link
+                  href={`/account/login?from=${encodeURIComponent(`/books/${book.slug}`)}`}
+                  className="btn btn-primary"
+                >
+                  {t("auth.signIn")}
+                </Link>
+              </>
+            )
+          }
         />
       ) : readOnlyApp && !signedIn ? (
         // Signed out (e.g. the one-device rule ended this session): the

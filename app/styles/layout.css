@@ -394,6 +394,12 @@ html[data-app]:not([data-store]) [data-store-show] {
   display: none !important;
 }
 
+/* ...but only once products are live on Google Play (AppModeGuard sets
+   data-store-open); before that the Play app shows no prices or plans */
+html[data-store]:not([data-store-open]) [data-store-show] {
+  display: none !important;
+}
+
 /* Play Billing app only (e.g. PlayBuyButton wrappers) */
 html:not([data-store]) [data-store-only] {
   display: none !important;

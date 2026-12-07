@@ -161,6 +161,69 @@ async function api(path: string, init?: RequestInit) {
   });
 }
 
+/* ---------- catalogue ---------- */
+
+type OneTimeProductList = {
+  oneTimeProducts?: {
+    productId: string;
+    purchaseOptions?: { state?: string }[];
+  }[];
+  nextPageToken?: string;
+};
+
+const PRODUCTS_TTL_MS = 5 * 60_000;
+let productsCache: { ids: string[]; at: number } | null = null;
+let productsInFlight: Promise<string[] | null> | null = null;
+
+async function fetchActiveProductIds(): Promise<string[]> {
+  const ids: string[] = [];
+  let pageToken = "";
+  do {
+    const qs = new URLSearchParams({ pageSize: "1000" });
+    if (pageToken) qs.set("pageToken", pageToken);
+    const res = await api(
+      `/applications/${encodeURIComponent(PLAY_PACKAGE)}/oneTimeProducts?${qs}`
+    );
+    if (!res.ok) {
+      throw new Error(`Google product list failed: ${res.status} ${await res.text()}`);
+    }
+    // No products yet → 204 with an empty body.
+    const text = await res.text();
+    const data = (text ? JSON.parse(text) : {}) as OneTimeProductList;
+    for (const p of data.oneTimeProducts ?? []) {
+      if (p.purchaseOptions?.some((o) => o.state === "ACTIVE")) ids.push(p.productId);
+    }
+    pageToken = data.nextPageToken ?? "";
+  } while (pageToken);
+  return ids;
+}
+
+/**
+ * Product ids (book_<id>, plan_<id>) that can be bought on Google Play
+ * right now. The app hides Buy for anything else — a purchase of a
+ * missing/inactive product just fails on Google's sheet. Cached for a few
+ * minutes; on a Google error the last good list is kept. null = never
+ * loaded successfully (not configured, or Google unreachable).
+ */
+export async function getActivePlayProductIds(): Promise<string[] | null> {
+  if (productsCache && Date.now() - productsCache.at < PRODUCTS_TTL_MS) {
+    return productsCache.ids;
+  }
+  productsInFlight ??= fetchActiveProductIds()
+    .then((ids) => {
+      productsCache = { ids, at: Date.now() };
+      return ids;
+    })
+    .catch((error) => {
+      console.error("[google-play] product list:", error);
+      return productsCache?.ids ?? null;
+    })
+    .finally(() => {
+      productsInFlight = null;
+    });
+  return productsInFlight;
+}
+
 /* ---------- purchases ---------- */
 
 /** purchases.products resource (one-time products). */
