@@ -1,0 +1,42 @@
+# RESUME HERE — Bhakthi Bookshelf: Google Play app + BillDesk (state as of 2026-12-09)
+
+Project folder: /home/lakshmikanths/hindu-website/hindu-religious-books_module4_new (Next.js, prod = bhakthibookshelf.in)
+Prod server: Lightsail 43.204.253.174 — `ssh -i ~/mykey.pem ubuntu@43.204.253.174` (app on port 3010, pm2 "bhakthi-app").
+Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religious-books-module4-new/memory/play-billing.md (read its END).
+
+## Where we are
+1. **Google Play production review: IN PROGRESS.** Submitted 2026-12-08; owner screenshot 2026-12-09 12:45 shows
+   Publishing overview = "Changes in review" (11 (1.9) full rollout, India, en-IN listing). Managed publishing OFF →
+   app goes live automatically when approved. Public link (404 until live):
+   https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app
+2. **BillDesk application 2611242627** (Google uses BillDesk to verify the payments profile; needed before real Play sales).
+   Latest (4th) email, 2026-12-09: ONLY problem = "mobile application not live". Authority letter, partner list,
+   senior management list = accepted.
+3. **Play in-app products:** all 201 created on 2026-12-09 (200 books `book_<id>` ₹29 + `plan_1` Lifetime ₹999) as
+   **DRAFT, not activated**. The app hides prices/Buy until products are ACTIVE (code deployed, commit b28b73a).
+
+## Next steps — in order (owner will say "Google approved")
+1. Verify the Play link returns 200 — check FROM THE SERVER (office network blocks laptop requests):
+   `ssh -i ~/mykey.pem ubuntu@43.204.253.174 'curl -s -o /dev/null -w "%{http_code}\n" "https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app"'`
+2. Owner resubmits BillDesk via the **Resume** link in the BillDesk email (OTP login):
+   - Business type: **Partnership Firm** (do NOT pick another type — PAN ABHFB4202F has "F" = firm, GST says
+     Partnership; a different type = PAN/GST mismatch + false KYC).
+   - "Is your partnership registered?" → **NO**. DECIDED 2026-12-09: client confirmed there is no Registrar of Firms
+     registration; the partnership deed is the only document (registration is optional under the Indian Partnership Act 1932).
+   - Upload the deed (~/Partnership Deed.pdf, clear colour scan) in the "Partnership Deed" slot.
+   - Do NOT upload ~/BillDesk-Upload-2611242627/3-Partnership-Certificate-with-Deed-GST-Udyam.pdf again (self-made
+     certificate, rejected twice). Never create/fake a Registrar certificate.
+   - Mobile app URL: copy from the Play Store app page → Share → Copy.
+   - If BillDesk still demands a certificate → draft email to onboarding@billdesk.com: firm unregistered (optional by
+     law), deed + GST REG-06 attached.
+3. After BillDesk approves: `cd ~/Play-Upload/scripts && node bulk.mjs` (re-upserts + ACTIVATES all products; refresh
+   books.json first: `ssh -i ~/mykey.pem ubuntu@43.204.253.174 'curl -s http://localhost:3010/api/books' > books.json`).
+   Prices/Buy appear in the app within ~5 min. Then: put listing screenshots 3+5 and "Buy" text back
+   (docs/play-store-listing.md), set RTDN Pub/Sub env on prod, test purchase as licence tester.
+4. Later: Admin auto-sync of Play products for new books (owner-approved plan) — until then rerun bulk.mjs after adding books.
+
+## Useful
+- Scripts: ~/Play-Upload/scripts (token, create, bulk [--no-activate], list, trackstatus = read-only release status).
+- Service-account key: laptop ~/keystores/play-service-account.json (never commit/share).
+- Owner screenshots: ~/Pictures/Screenshots ("check latest ss" = newest file).
+- Every prod deploy: `pm2 scale bhakthi-app 1` BEFORE `npm run build` (2 GB RAM, OOM otherwise), scale back to 2 after.
