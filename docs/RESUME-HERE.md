@@ -1,4 +1,4 @@
-# RESUME HERE — Bhakthi Bookshelf: Google Play app + BillDesk (state as of 2026-12-09)
+# RESUME HERE — Bhakthi Bookshelf: Google Play app + BillDesk (state as of 2026-12-14)
 
 Project folder: /home/lakshmikanths/hindu-website/hindu-religious-books_module4_new (Next.js, prod = bhakthibookshelf.in)
 Prod server: Lightsail 43.204.253.174 — `ssh -i ~/mykey.pem ubuntu@43.204.253.174` (app on port 3010, pm2 "bhakthi-app").
@@ -14,6 +14,13 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
    senior management list = accepted.
 3. **Play in-app products:** all 201 created on 2026-12-09 (200 books `book_<id>` ₹29 + `plan_1` Lifetime ₹999) as
    **DRAFT, not activated**. The app hides prices/Buy until products are ACTIVE (code deployed, commit b28b73a).
+
+## Update 2026-12-14
+- Play review STILL IN PROGRESS (Publishing overview = "Changes in review"). **Managed publishing turned OFF** today (it had been ON) → app goes live automatically on approval. Play link still 404.
+- Dashboard steps for closed/open testing + pre-registration are optional — ignore.
+- Owner enrolled in the **15% service fee** (account group); verify later: Home → Settings → Developer account (Enrolled/Active) or Google email.
+- Website: Search Console "Soft 404" fixed + deployed (`14cb95e`), validation started 14/12/2026.
+- If no Google approval by ~22 Dec → check Play Console notifications + Policy status, then contact Play support.
 
 ## Next steps — in order (owner will say "Google approved")
 1. Verify the Play link returns 200 — check FROM THE SERVER (office network blocks laptop requests):
