@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import {
@@ -21,6 +22,7 @@ import BookInfo from "@/app/components/details/BookInfo";
 import BookActions from "@/app/components/details/BookActions";
 import RelatedBooks from "@/app/components/details/RelatedBooks";
 import RecentlyViewed from "@/app/components/details/RecentlyViewed";
+import { BookSkeleton } from "@/app/components/ui/Skeletons";
 import JsonLd from "@/app/lib/seo/JsonLd";
 import { absoluteUrl } from "@/app/lib/seo/siteUrl";
 import { COVER_QUALITY } from "@/app/lib/upload/coverQuality";
@@ -80,12 +82,26 @@ export default async function BookDetailsPage({
 }: Props) {
   const { slug } = await params;
 
+  // Look the book up BEFORE anything streams, so an unknown/deleted slug
+  // gets a real HTTP 404. (A loading.tsx here — or in app/books — would
+  // start streaming first, lock the status at 200, and Google reports the
+  // page as a "Soft 404".) The rest streams inside <Suspense> below.
   const book = await getBookBySlug(slug);
 
   if (!book) {
     notFound();
   }
 
+  return (
+    <Suspense fallback={<BookSkeleton />}>
+      <BookDetails book={book} />
+    </Suspense>
+  );
+}
+
+type Book = NonNullable<Awaited<ReturnType<typeof getBookBySlug>>>;
+
+async function BookDetails({ book }: { book: Book }) {
   const language = await getLanguagePreference();
 
   const session = await getCustomerSession();

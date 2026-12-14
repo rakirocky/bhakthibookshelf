@@ -1,4 +1,4 @@
-import { LibrarySkeleton } from "../components/ui/Skeletons";
+import { LibrarySkeleton } from "@/app/components/ui/Skeletons";
 
 export default function Loading() {
   return <LibrarySkeleton />;
