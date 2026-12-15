@@ -26,6 +26,10 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
 - Play Console notification 15 Dec: "App update published". Public link verified from the server = 200:
   https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app
 - Step 1 below is DONE. NEXT = step 2: owner resubmits BillDesk with this URL. Products still DRAFT until BillDesk approves.
+- BillDesk resubmit page (connect.billdesk.com/reSubmit) opens directly at "Please upload Partnership Registration Certificate"; it does NOT
+  ask "registered? yes/no", and the dropdown has ONLY the partnership certificate option (max 2 MB). Firm has no such certificate, so do not
+  upload the deed there. Advised owner: email onboarding@billdesk.com (app live + unregistered firm + deed + GST attached), wait for reply.
+  Deed copy under 2 MB: ~/BillDesk-Upload-2611242627/Partnership-Deed-under-2MB.pdf
 
 ## Next steps — in order (owner will say "Google approved")
 1. Verify the Play link returns 200 — check FROM THE SERVER (office network blocks laptop requests):
