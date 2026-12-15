@@ -22,6 +22,11 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
 - Website: Search Console "Soft 404" fixed + deployed (`14cb95e`), validation started 14/12/2026.
 - If no Google approval by ~22 Dec → check Play Console notifications + Policy status, then contact Play support.
 
+## Update 2026-12-15 - APP IS LIVE ON GOOGLE PLAY
+- Play Console notification 15 Dec: "App update published". Public link verified from the server = 200:
+  https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app
+- Step 1 below is DONE. NEXT = step 2: owner resubmits BillDesk with this URL. Products still DRAFT until BillDesk approves.
+
 ## Next steps — in order (owner will say "Google approved")
 1. Verify the Play link returns 200 — check FROM THE SERVER (office network blocks laptop requests):
    `ssh -i ~/mykey.pem ubuntu@43.204.253.174 'curl -s -o /dev/null -w "%{http_code}\n" "https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app"'`
