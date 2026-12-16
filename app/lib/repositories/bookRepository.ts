@@ -110,6 +110,24 @@ export async function getLatestBooks(limit = 5) {
 
 /* ---------- ADMIN ---------- */
 
+/** What Google Play should be selling: published books at their real price. */
+export async function getSellableBooks(): Promise<
+  { id: number; title: string; price: number }[]
+> {
+  const { rows } = await db.query(`
+    SELECT id, title, COALESCE(discount_price, price) AS price
+    FROM books
+    WHERE published = true
+    ORDER BY id;
+  `);
+
+  return rows.map((r) => ({
+    id: Number(r.id),
+    title: String(r.title ?? ""),
+    price: Number(r.price ?? 0),
+  }));
+}
+
 export async function getAdminBooks() {
   const { rows } = await db.query(`
       SELECT

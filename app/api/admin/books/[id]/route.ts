@@ -4,6 +4,7 @@ import {
   deleteBook,
   updateBook,
 } from "@/app/lib/services/book-service";
+import { syncPlayCatalogueAfterResponse } from "@/app/lib/services/playCatalogueSync";
 
 export async function PUT(
   request: Request,
@@ -22,6 +23,7 @@ export async function PUT(
       Number(id),
       body
     );
+    syncPlayCatalogueAfterResponse();
 
     return NextResponse.json(book);
   } catch (error) {
@@ -46,6 +48,7 @@ export async function DELETE(
     const { id } = await params;
 
     await deleteBook(Number(id));
+    syncPlayCatalogueAfterResponse();
 
     return NextResponse.json({
       success: true,

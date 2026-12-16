@@ -149,7 +149,7 @@ async function accessToken(): Promise<string> {
   return data.access_token;
 }
 
-async function api(path: string, init?: RequestInit) {
+export async function playApi(path: string, init?: RequestInit) {
   const token = await accessToken();
   return fetch(`${API}${path}`, {
     ...init,
@@ -175,13 +175,18 @@ const PRODUCTS_TTL_MS = 5 * 60_000;
 let productsCache: { ids: string[]; at: number } | null = null;
 let productsInFlight: Promise<string[] | null> | null = null;
 
+/** After our own catalogue change (per worker; the other follows within the TTL). */
+export function clearPlayProductsCache() {
+  productsCache = null;
+}
+
 async function fetchActiveProductIds(): Promise<string[]> {
   const ids: string[] = [];
   let pageToken = "";
   do {
     const qs = new URLSearchParams({ pageSize: "1000" });
     if (pageToken) qs.set("pageToken", pageToken);
-    const res = await api(
+    const res = await playApi(
       `/applications/${encodeURIComponent(PLAY_PACKAGE)}/oneTimeProducts?${qs}`
     );
     if (!res.ok) {
@@ -247,7 +252,7 @@ export async function getProductPurchase(
   productId: string,
   purchaseToken: string
 ): Promise<ProductPurchase | null> {
-  const res = await api(
+  const res = await playApi(
     `/applications/${encodeURIComponent(PLAY_PACKAGE)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`
   );
   if (res.status === 400 || res.status === 404 || res.status === 410) {
@@ -265,7 +270,7 @@ export async function acknowledgeProductPurchase(
   productId: string,
   purchaseToken: string
 ): Promise<void> {
-  const res = await api(
+  const res = await playApi(
     `/applications/${encodeURIComponent(PLAY_PACKAGE)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
     { method: "POST", body: "{}" }
   );

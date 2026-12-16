@@ -1,7 +1,9 @@
 import Link from "next/link";
 
 import AdminBooksTable from "@/app/components/admin/AdminBooksTable";
+import PlaySyncPanel from "@/app/components/admin/PlaySyncPanel";
 import { getAdminBooks } from "@/app/lib/services/book-service";
+import { isGooglePlayConfigured } from "@/app/lib/services/googlePlayService";
 
 export default async function AdminBooksPage({
   searchParams,
@@ -47,6 +49,8 @@ export default async function AdminBooksPage({
           + Add Book
         </Link>
       </div>
+
+      {isGooglePlayConfigured() && <PlaySyncPanel />}
 
       <AdminBooksTable
         // remount when the header search changes ?q= on this page

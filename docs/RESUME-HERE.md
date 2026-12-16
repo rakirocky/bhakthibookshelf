@@ -31,6 +31,26 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
   upload the deed there. Advised owner: email onboarding@billdesk.com (app live + unregistered firm + deed + GST attached), wait for reply.
   Deed copy under 2 MB: ~/BillDesk-Upload-2611242627/Partnership-Deed-under-2MB.pdf
 
+## Update 2026-12-16 - FRESH BILLDESK APPLICATION (replaces step 2 below)
+- Owner asked BillDesk to REJECT application 2611242627 and will start a new one, answering "Is your partnership registered?" = **NO**
+  (question is on the Business PAN page; after that page it cannot be assumed editable). Rejection not yet confirmed by BillDesk as of writing.
+- Do NOT use the old "Resume" link (opens the old application). Start from the Google email "Verification required with BillDesk to receive
+  payments on Google Play", or the verification prompt on the Play Console payments profile.
+- Papers: ~/BillDesk-Fresh-Application/ (Letters-PRINT-AND-SIGN = 3 letters, no application ID, date blank, for INK signatures + seal;
+  Partnership-Deed.pdf; GST-Certificate.pdf; Udyam-Certificate.pdf). Old self-made partnership certificate deliberately left out.
+- 2026-12-16 evening: BillDesk PHONED: wants a letterhead declaration that the firm has no partnership registration, only the deed, with seal +
+  Vishwa's sign. Made (ID 2611242627): Declaration-SIGNED.pdf, Declaration-SIGNED-with-Deed.pdf, Declaration-PRINT-AND-INK-SIGN.pdf,
+  Declaration-editable.docx in ~/BillDesk-Fresh-Application/. Vishwa must approve before sending. Old application may therefore continue
+  (fresh one only if BillDesk says so).
+- 2026-12-16: owner says the declaration email to BillDesk is SENT. WAITING for reply; if none by ~2026-12-21, owner calls/reminds.
+  Do not start a new application unless BillDesk asks for one.
+- 2026-12-16: 16 missing products created → Play has 217 products (216 books + plan_1), ALL DRAFT.
+- 2026-12-16: **Admin → Play auto-sync BUILT + tested locally, NOT deployed, NOT committed** (app/lib/services/playCatalogueSync.ts,
+  /api/admin/books/play-sync, PlaySyncPanel on Admin → Books, scripts/play-sync-test.mjs 23/23; billing test 25/25; smoke 75/75).
+  New/changed/unpublished/deleted books update Play after each admin save. New products stay DRAFT until prod .env.local has
+  GOOGLE_PLAY_SYNC_ACTIVATE=1. AFTER BILLDESK APPROVAL (once deployed): activate plan_1 (bulk.mjs does it; refresh books.json first),
+  set that env, reload pm2, press "Sync to Google Play".
+
 ## Next steps — in order (owner will say "Google approved")
 1. Verify the Play link returns 200 — check FROM THE SERVER (office network blocks laptop requests):
    `ssh -i ~/mykey.pem ubuntu@43.204.253.174 'curl -s -o /dev/null -w "%{http_code}\n" "https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app"'`
