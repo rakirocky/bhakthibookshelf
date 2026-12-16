@@ -45,10 +45,10 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
 - 2026-12-16: owner says the declaration email to BillDesk is SENT. WAITING for reply; if none by ~2026-12-21, owner calls/reminds.
   Do not start a new application unless BillDesk asks for one.
 - 2026-12-16: 16 missing products created → Play has 217 products (216 books + plan_1), ALL DRAFT.
-- 2026-12-16: **Admin → Play auto-sync BUILT + tested locally, NOT deployed, NOT committed** (app/lib/services/playCatalogueSync.ts,
+- 2026-12-16: **Admin → Play auto-sync DEPLOYED** `c1bec7f`, prod smoke 77/77, live status = 216 books, 0 pending, not on sale (app/lib/services/playCatalogueSync.ts,
   /api/admin/books/play-sync, PlaySyncPanel on Admin → Books, scripts/play-sync-test.mjs 23/23; billing test 25/25; smoke 75/75).
   New/changed/unpublished/deleted books update Play after each admin save. New products stay DRAFT until prod .env.local has
-  GOOGLE_PLAY_SYNC_ACTIVATE=1. AFTER BILLDESK APPROVAL (once deployed): activate plan_1 (bulk.mjs does it; refresh books.json first),
+  GOOGLE_PLAY_SYNC_ACTIVATE=1. AFTER BILLDESK APPROVAL (replaces step 3's bulk.mjs for books): activate plan_1 (bulk.mjs does it; refresh books.json first),
   set that env, reload pm2, press "Sync to Google Play".
 
 ## Next steps — in order (owner will say "Google approved")
