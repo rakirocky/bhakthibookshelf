@@ -701,7 +701,8 @@
 }
 
 /* home "Continue reading" strip — empty (no padding) until the card renders */
-.home-continue:has(.continue-reading) {
+.home-continue:has(.continue-reading),
+.home-continue:has(.today-vow) {
   padding: 28px 20px 0;
   background: #fdf0d5;
 }

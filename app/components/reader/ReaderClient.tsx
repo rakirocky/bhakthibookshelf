@@ -14,6 +14,7 @@ import {
   toggleBookmark,
 } from "@/app/lib/offline/readingProgress";
 import { guardScreen, unguardScreen } from "@/app/lib/offline/screenGuard";
+import { Vow, activeVowFor, recordVowPage, vowToday } from "@/app/lib/offline/vows";
 import { useT } from "@/app/lib/i18n/I18nProvider";
 import {
   PdfPageLike,
@@ -60,6 +61,8 @@ export default function ReaderClient({
   const [bookmarks, setBookmarks] = useState<number[]>([]);
   const [panel, setPanel] = useState<"none" | "look" | "marks">("none");
   const [notice, setNotice] = useState("");
+  // the parayana vow for this book, if one is running (vows.ts)
+  const [vow, setVow] = useState<Vow | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   // Pinch-zoom factor (1 = not pinched). The page is re-drawn at that
@@ -142,19 +145,26 @@ export default function ReaderClient({
         setTotal(doc.numPages);
 
         // Pick up where the reader left off, with their look.
-        const [saved, look] = await Promise.all([
+        const [saved, look, activeVow] = await Promise.all([
           getProgress(downloadId),
           getReaderPrefs(),
+          activeVowFor(downloadId),
         ]);
         if (cancelled) return;
         setTheme(look.theme);
         setZoom(look.zoom);
-        if (saved) {
-          setBookmarks(saved.bookmarks);
-          if (saved.page > 1 && saved.page <= doc.numPages) {
-            setPage(saved.page);
-            setNotice(t("reader.continuing", { n: saved.page }));
-          }
+        setVow(activeVow);
+        // ?page=N (from a vow's "Read today's portion") wins over the
+        // remembered page. Read from the URL here, not on the server, so
+        // the offline copy of the reader page still matches.
+        const asked = Number(new URLSearchParams(window.location.search).get("page"));
+        if (saved) setBookmarks(saved.bookmarks);
+        if (Number.isInteger(asked) && asked >= 1 && asked <= doc.numPages) {
+          setPage(asked);
+          if (asked > 1) setNotice(t("reader.continuing", { n: asked }));
+        } else if (saved && saved.page > 1 && saved.page <= doc.numPages) {
+          setPage(saved.page);
+          setNotice(t("reader.continuing", { n: saved.page }));
         }
 
         setStatus("ready");
@@ -186,7 +196,14 @@ export default function ReaderClient({
   useEffect(() => {
     if (status !== "ready" || total === 0) return;
     void saveProgress(downloadId, page, total);
-  }, [status, page, total, downloadId]);
+    // tick off the day's vow portion as it is read
+    void recordVowPage(downloadId, page, total).then((r) => {
+      if (!r) return;
+      setVow(r.vow.completedAt ? null : r.vow);
+      if (r.vowDone) setNotice(t("reader.vowDone"));
+      else if (r.dayDone) setNotice(t("reader.vowDayDone"));
+    });
+  }, [status, page, total, downloadId, t]);
 
   useEffect(() => {
     if (!notice) return;
@@ -343,6 +360,19 @@ export default function ReaderClient({
         </div>
       )}
 
+      {status === "ready" && vow && (() => {
+        const v = vowToday(vow);
+        if (!v.started) return null;
+        return (
+          <div className={`reader__vow${v.doneToday ? " is-done" : ""}`} role="status">
+            🪔{" "}
+            {v.doneToday
+              ? t("reader.vowTodayDone", { day: Math.min(v.day, vow.days), days: vow.days })
+              : t("reader.vowToday", { day: Math.min(v.day, vow.days), days: vow.days, from: v.from, to: v.to })}
+          </div>
+        );
+      })()}
+
       {panel === "look" && (
         <div className="reader__panel" role="dialog" aria-label="Reading options">
           <div className="reader__panel-row">
@@ -397,6 +427,9 @@ export default function ReaderClient({
               ))}
             </div>
           )}
+          <a href={`/vows?book=${downloadId}`} className="reader__vow-link">
+            🪔 {vow ? t("reader.vowManage") : t("reader.vowStart")}
+          </a>
         </div>
       )}
 

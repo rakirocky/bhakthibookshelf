@@ -1,11 +1,15 @@
 import { OrderRepository } from "../repositories/orderRepository";
 import { getPurchasablePrices } from "../repositories/bookRepository";
 import { sendPaymentConfirmationEmail } from "./orderEmailService";
+import { GiftService } from "./giftService";
 import {
   CreateOrderRequest,
+  GiftOrderDetails,
   ORDER_STATUSES,
   PAYMENT_STATUSES,
 } from "../types/order";
+
+export const GIFT_MAX_QUANTITY = 100;
 
 export class OrderService {
   static async createOrder(
@@ -33,6 +37,8 @@ export class OrderService {
     // price/total/quantity are ignored, so an edited request can't buy
     // a book for less. Ebooks are one copy each, so duplicates collapse
     // to quantity 1 (a double-clicked "Buy" used to charge twice).
+    const gift = order.gift ? OrderService.cleanGift(order.gift, order.items.length) : null;
+
     const bookIds = [
       ...new Set(order.items.map((i) => Number(i.book_id))),
     ];
@@ -49,7 +55,12 @@ export class OrderService {
       );
     }
 
-    if (customerId) {
+    if (gift && books.some((b) => !(b.price > 0))) {
+      throw new Error("This book can't be bought as a gift.");
+    }
+
+    // A gift can be bought for a book the buyer already owns.
+    if (customerId && !gift) {
       for (const book of books) {
         if (
           await OrderRepository.hasCustomerPurchasedBook(
@@ -66,19 +77,40 @@ export class OrderService {
 
     const items = books.map((b) => ({
       book_id: b.id,
-      quantity: 1,
+      quantity: gift ? gift.quantity : 1,
       price: b.price,
     }));
 
-    const totalAmount = items.reduce((sum, i) => sum + i.price, 0);
+    const totalAmount = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
     const created = await OrderRepository.createOrder(
-      { ...order, items, total_amount: totalAmount },
+      { ...order, items, total_amount: totalAmount, gift: gift ?? undefined },
       promoterId,
       customerId
     );
 
     return { ...created, totalAmount };
+  }
+
+  /** Validates the gift part of an order request (one book, 1–100 copies). */
+  static cleanGift(gift: GiftOrderDetails, itemCount: number): GiftOrderDetails {
+    if (itemCount !== 1) {
+      throw new Error("A gift order is for one book at a time.");
+    }
+    const quantity = Number(gift.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > GIFT_MAX_QUANTITY) {
+      throw new Error(`Choose between 1 and ${GIFT_MAX_QUANTITY} gift copies.`);
+    }
+    const text = (v: unknown, max: number) => {
+      const s = typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
+      return s || null;
+    };
+    return {
+      quantity,
+      occasion: text(gift.occasion, 40),
+      from: text(gift.from, 80),
+      message: text(gift.message, 300),
+    };
   }
 
   static async getDashboardOrderCount() {
@@ -177,6 +209,13 @@ static async getDashboardRecentOrders() {
     }
 
     if (updated.newly_paid) {
+      // Gift orders: make the codes now, before the email that lists them.
+      try {
+        await GiftService.ensureCodes(id);
+      } catch (error) {
+        console.error(`[order-paid] gift codes FAILED for order id ${id} (made later on view):`, error);
+      }
+
       // Fire-and-forget: the payment is already recorded, and a mail
       // hiccup must never turn a successful payment into an error for
       // the customer (admin can resend from the order page).

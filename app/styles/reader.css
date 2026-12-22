@@ -231,3 +231,26 @@
   filter: brightness(0.66) sepia(0.2) contrast(1.05);
   box-shadow: none;
 }
+
+/* parayana vow (vows.ts): today's portion under the top bar */
+.reader__vow {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  background: rgba(251, 191, 36, 0.18);
+  color: inherit;
+}
+
+.reader__vow.is-done {
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.reader__vow-link {
+  display: block;
+  padding-top: 10px;
+  border-top: 1px solid rgba(127, 127, 127, 0.3);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}

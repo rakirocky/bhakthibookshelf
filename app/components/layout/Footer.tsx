@@ -107,6 +107,11 @@ export default async function Footer() {
             <Link href="/books">{t("footer.books")}</Link>
 
             <Link href="/festivals">{t("festivals.title")}</Link>
+            <Link href="/panchanga">{t("panchanga.title")}</Link>
+            <Link href="/japa">{t("japa.title")}</Link>
+            <Link href="/vows">{t("vows.title")}</Link>
+            <Link href="/gift" data-web-only>{t("gift.title")}</Link>
+            <Link href="/redeem" data-web-only>{t("redeem.title")}</Link>
 
             <Link href="/about">{t("nav.about")}</Link>
 

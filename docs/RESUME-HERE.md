@@ -99,3 +99,12 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
 - **Play store listing updated 2026-12-22** (API edit committed, goes through Google review): en-IN new short description + "more than 200";
   NEW kn-IN page (ಭಕ್ತಿ ಬುಕ್‌ಶೆಲ್ಫ್). Scripts ~/Play-Upload/scripts/listing-{read,update}.mjs; texts + preview ~/Play-Upload/listing-kn/
   (old text backup live-before-2026-12-22.BACKUP.json). When buying goes live: add KN_BUY_LATER lines to kn-IN + buy text to en-IN.
+
+## Update 2026-12-22 (late) - DAILY DEVOTION FEATURES, built + tested, NOT deployed
+- Owner picked 2, 3, 4, 6, 8 from the ideas list: Parayana vow (/vows + reader banner + home card), shloka image for WhatsApp
+  status (home "Today's Shloka"), Gift a book (/gift, /gift/order/<no>, /redeem; migration 038_gift_codes.sql), Japa counter
+  (/japa), daily Panchanga (/panchanga + home strip). "Continue reading" and Night/Sepia already existed (04805c7).
+- Local: panchanga-test 37/37, vows-test 21/21, gift-test 41/41, reader-vow-test 12/12, smoke 121/121, build OK.
+  Previews ~/Pictures/Daily-Devotion-Preview/. Changes UNCOMMITTED in the laptop working tree.
+- NEXT on owner "yes": commit + push; on prod `npm run migrate` (038), pm2 scale 1, build, scale 2, prod smoke; then check a gift
+  card QR on prod opens https://bhakthibookshelf.in/redeem?code=... . Kannada strings pending client review.

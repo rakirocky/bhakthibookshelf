@@ -6,6 +6,9 @@ import Footer from "./components/layout/Footer";
 import Statistics from "./components/home/Statistics";
 import ContinueReading from "./components/books/ContinueReading";
 import DailyShloka from "./components/home/DailyShloka";
+import HomePanchanga from "./components/home/HomePanchanga";
+import TodayVow from "./components/vows/TodayVow";
+import DailyTools from "./components/home/DailyTools";
 import JsonLd from "./lib/seo/JsonLd";
 import { SITE_URL, absoluteUrl } from "./lib/seo/siteUrl";
 
@@ -59,7 +62,12 @@ export default function Home() {
     {/* only renders once a book has been opened in the reader */}
     <section className="home-continue">
       <ContinueReading compact />
+      <TodayVow />
     </section>
+
+    <HomePanchanga />
+
+    <DailyTools />
 
     <DailyShloka />
 

@@ -92,4 +92,15 @@ export interface CreateOrderRequest {
 
     items:OrderItem[];
 
+    /** Gift a book (migration 038): the order buys `quantity` gift codes
+     *  for ONE book instead of putting it in the buyer's library. */
+    gift?: GiftOrderDetails;
+
+}
+
+export interface GiftOrderDetails {
+    quantity: number;
+    occasion?: string | null;
+    from?: string | null;
+    message?: string | null;
 }

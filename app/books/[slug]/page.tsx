@@ -16,6 +16,8 @@ import { AccessService } from "@/app/lib/services/accessService";
 import { OrderRepository } from "@/app/lib/repositories/orderRepository";
 import { SubscriptionRepository } from "@/app/lib/repositories/subscriptionRepository";
 import { getLanguagePreference } from "@/app/lib/language";
+import { getT } from "@/app/lib/i18n/server";
+import Link from "next/link";
 
 import Breadcrumb from "@/app/components/details/Breadcrumb";
 import BookInfo from "@/app/components/details/BookInfo";
@@ -195,6 +197,13 @@ async function BookDetails({ book }: { book: Book }) {
           />
 
           {!hasAccess && <WishlistButton slug={book.slug} variant="full" />}
+
+          {Number(book.discount_price ?? book.price) > 0 && (
+            // website only: the apps sell through the store
+            <Link href={`/gift?book=${encodeURIComponent(book.slug)}`} className="gift-book-link" data-web-only>
+              🎁 {(await getT())("gift.button")}
+            </Link>
+          )}
 
           <ShareBook title={book.title} slug={book.slug} />
 

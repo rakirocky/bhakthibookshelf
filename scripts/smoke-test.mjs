@@ -40,6 +40,7 @@ const book = index[0] ?? {};
 for (const p of [
   "/", "/books", `/books/${book.slug}`, "/about", "/about-us", "/contact", "/subscribe", "/cart",
   "/festivals", "/wishlist", "/downloads", "/privacy-policy", "/terms-conditions",
+  "/panchanga", "/panchanga?city=mysuru", "/japa", "/vows", "/gift", "/redeem",
   "/account/login", "/account/signup", "/account/forgot-password", "/robots.txt", "/sitemap.xml",
 ]) {
   const r = await http(p);
@@ -112,7 +113,8 @@ async function openTab({ platform, width = 1280, height = 900, cookies = [], ua 
   return { send, ev, go, click, errors, close };
 }
 
-const pagesToScan = ["/", "/books", `/books/${book.slug}`, "/about", "/about-us", "/contact", "/cart", "/festivals", "/wishlist", "/account/login"];
+const pagesToScan = ["/", "/books", `/books/${book.slug}`, "/about", "/about-us", "/contact", "/cart", "/festivals", "/wishlist", "/account/login",
+  "/panchanga", "/japa", "/vows", "/gift", "/redeem"];
 
 // 2a. Desktop + phone: no JS errors, no broken images, no sideways scroll
 for (const [label, width] of [["desktop", 1280], ["phone", 400]]) {
@@ -443,6 +445,88 @@ for (const [label, opts, expected] of [
   const closed = await t.ev("!document.querySelector('.tour')");
   check(`tour on ${label}: not offered twice, replays from the menu, Esc closes`, !again && replay && closed, `again=${again} replay=${replay} closed=${closed}`);
   await t.close();
+}
+
+// 2g5. Daily devotion (2026-12-22): panchanga, japa counter, shloka image,
+// parayana vows, gift a book / redeem. Leaves no data behind (the japa
+// count is cleared again; nothing is bought or redeemed).
+{
+  const t = await openTab({ width: 400, height: 800 });
+  await t.go("/panchanga");
+  const p = await t.ev(`({ sankalpa: document.querySelector('.panchanga-card__sankalpa')?.innerText ?? '',
+    angas: document.querySelectorAll('.panchanga-anga').length,
+    until: [...document.querySelectorAll('.panchanga-anga__until')].map(e => e.innerText),
+    times: [...document.querySelectorAll('.panchanga-times dd')].map(e => e.innerText),
+    place: document.querySelector('.panchanga-card__place')?.innerText ?? '' })`);
+  check("panchanga: sankalpa line, 5 angas with end times, sunrise/Rahu kala times, Bengaluru default",
+    /ನಾಮ ಸಂವತ್ಸರ/.test(p.sankalpa) && p.angas === 5 && p.until.length === 4 && p.until.every((u) => /till \d{1,2}:\d\d [AP]M|\d{1,2}:\d\d [AP]M.* ವರೆಗೆ/.test(u)) &&
+      p.times.filter((x) => /\d{1,2}:\d\d [AP]M/.test(x)).length >= 6 && /Bengaluru/.test(p.place) && t.errors.length === 0,
+    JSON.stringify(p) + (t.errors[0] ?? ""));
+  await t.go("/panchanga?city=mangaluru&date=2027-04-07");
+  const u = await t.ev(`({ place: document.querySelector('.panchanga-card__place')?.innerText, tithi: document.querySelector('.panchanga-anga .panchanga-anga__en')?.innerText,
+    sankalpa: document.querySelector('.panchanga-card__sankalpa-en')?.innerText })`);
+  check("panchanga: city + date (Ugadi 2027, Mangaluru) = Chaitra Pratipada", /Mangaluru/.test(u.place) && u.tithi === "Pratipada" && /Chaitra/.test(u.sankalpa), JSON.stringify(u));
+  const bad = await http("/panchanga?date=nonsense&city=nowhere&lat=999&lon=x");
+  check("panchanga: junk query falls back to today/Bengaluru", bad.status === 200 && bad.body.includes("Bengaluru"));
+
+  await t.go("/");
+  const home = await t.ev(`({ strip: !!document.querySelector('.home-panchanga__card[href="/panchanga"]'),
+    tools: [...document.querySelectorAll('.daily-tools a')].filter(a => a.getClientRects().length).map(a => a.getAttribute('href')) })`);
+  check("home: today's panchanga strip + Panchanga/Japa/Vow/Gift tiles", home.strip && ["/panchanga", "/japa", "/vows", "/gift"].every((h) => home.tools.includes(h)), JSON.stringify(home));
+
+  // shloka image (canvas → PNG)
+  await t.ev("document.querySelector('.shloka-image__btn')?.click()");
+  let img = null;
+  for (let i = 0; i < 20 && !img; i++) {
+    await sleep(300);
+    img = await t.ev(`(()=>{const i=document.querySelector('.shloka-image__img');return i&&i.complete&&i.naturalWidth?[i.naturalWidth,i.naturalHeight]:null})()`);
+  }
+  check("home: shloka image for WhatsApp status is made (1080×1920)", img && img[0] === 1080 && img[1] === 1920, JSON.stringify(img));
+
+  // japa: a full mala, survives a reload, undo
+  await t.ev("localStorage.removeItem('bb_japa')");
+  await t.go("/japa");
+  await t.ev("(()=>{const b=document.querySelector('.japa-bead');for(let i=0;i<110;i++)b.click()})()");
+  await sleep(400);
+  const j1 = await t.ev(`({ bead: document.querySelector('.japa-bead__count')?.innerText, flash: document.querySelector('.japa-flash')?.innerText })`);
+  await t.go("/japa");
+  const j2 = await t.ev(`(()=>{const u=[...document.querySelectorAll('.japa-actions button')][0];u.click();return new Promise(r=>setTimeout(()=>r(JSON.parse(localStorage.getItem('bb_japa')||'{}')),300))})()`);
+  check("japa: 110 quick taps = 1 mala + 2, mala message, kept after reload, undo",
+    j1.bead === "2" && /complete|fulfilled|ಪೂರ್ಣ/i.test(j1.flash) && j2.total === 109 && j2.bead === 1, JSON.stringify({ j1, j2: { total: j2.total, bead: j2.bead } }));
+  await t.ev("localStorage.removeItem('bb_japa')");
+
+  // vows: a fresh browser has no saved books → explains what to do
+  await t.go("/vows");
+  const v = await t.ev(`({ empty: !!document.querySelector('.vows-empty'), links: [...document.querySelectorAll('.vows-empty a')].map(a => a.getAttribute('href')) })`);
+  check("vows: empty state points to Downloads and Library", v.empty && v.links.includes("/downloads") && v.links.includes("/books"), JSON.stringify(v));
+
+  // gift: signed out → sign-in link that returns to the gift page; redeem: bad code explained
+  await t.go(`/gift?book=${book.slug}`);
+  const g = await t.ev(`({ signIn: [...document.querySelectorAll('.gift-form a')].map(a => a.getAttribute('href')).find(h => h?.startsWith('/account/login')) ?? null,
+    total: document.querySelector('.gift-total')?.innerText ?? '' })`);
+  check("gift: signed out → 'Sign in' link back to this gift, total shown", g.signIn?.includes(encodeURIComponent("/gift?book=")) && /₹/.test(g.total), JSON.stringify(g));
+  await t.go("/redeem?code=BB-2222-2222");
+  const r = await t.ev(`document.querySelector('.redeem-error')?.innerText ?? ''`);
+  check("redeem: unknown code is explained", /isn't right|ಸರಿಯಿಲ್ಲ/.test(r), r);
+  const api = await http("/api/gift/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"code":"BB-2222-2222"}' });
+  check("redeem API: signed out → 401", api.status === 401, String(api.status));
+  await t.close();
+
+  // apps: no gift buying (the store sells there)
+  for (const platform of ["android", "android-play"]) {
+    const a = await openTab({ platform, width: 390, height: 780 });
+    await a.go("/");
+    const s = await a.ev(`({ tile: [...document.querySelectorAll('.daily-tools a[href="/gift"]')].some(x => x.getClientRects().length),
+      footer: [...document.querySelectorAll('footer a[href="/gift"], footer a[href="/redeem"]')].some(x => x.getClientRects().length),
+      panchanga: !!document.querySelector('.home-panchanga__card')?.getClientRects().length })`);
+    await a.go(`/books/${book.slug}`);
+    const bookGift = await a.ev(`!!document.querySelector('.gift-book-link')?.getClientRects().length`);
+    await a.go("/gift", 4500);
+    const where = await a.ev("location.pathname");
+    check(`${platform} app: panchanga shown; no gift tile/footer link/book-page gift link; /gift → home`,
+      s.panchanga && !s.tile && !s.footer && !bookGift && where === "/", JSON.stringify({ ...s, bookGift, where }));
+    await a.close();
+  }
 }
 
 // 2g4. Android phone browsers: "Get the app on Google Play" bar (not on

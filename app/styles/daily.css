@@ -1,0 +1,1428 @@
+/* ==========================================
+   DAILY DEVOTION — Panchanga (/panchanga), home panchanga strip,
+   Japa counter (/japa), reading vows (/vows), shloka image card,
+   gift codes (/gift, /redeem). Same saffron "sacred" look as
+   festivals.css.
+========================================== */
+
+.panchanga-page,
+.japa-page,
+.vows-page,
+.gift-page {
+  padding: 70px 5% 60px;
+  background:
+    var(--mandala-bg) center 40px / min(760px, 110%) no-repeat,
+    linear-gradient(180deg, #fffaf0 0%, #fdf0d5 100%);
+  min-height: 100vh;
+}
+
+.panchanga-page .page-header,
+.japa-page .page-header,
+.vows-page .page-header,
+.gift-page .page-header {
+  margin-bottom: 24px;
+}
+
+/* shared card */
+.panchanga-card,
+.japa-card,
+.vows-card,
+.gift-card {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 26px 22px 24px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(234, 88, 12, 0.14), transparent 72%),
+    #fff8ea;
+  border: 2px solid #f59e0b;
+  box-shadow:
+    0 20px 50px rgba(194, 65, 12, 0.14),
+    inset 0 0 0 7px #fff8ea,
+    inset 0 0 0 9px rgba(234, 88, 12, 0.26);
+}
+
+/* ---------- panchanga ---------- */
+
+.panchanga-controls {
+  max-width: 820px;
+  margin: 0 auto 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.panchanga-controls__city {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.panchanga-controls__city select {
+  min-width: 230px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #f59e0b;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.panchanga-controls__locate {
+  padding: 10px 14px;
+  border: 1.5px solid #f59e0b;
+  border-radius: 10px;
+  background: #fff;
+  color: #9a3412;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panchanga-controls__locate:disabled {
+  opacity: 0.6;
+}
+
+.panchanga-controls__error {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  color: var(--color-danger-text);
+  font-size: 14px;
+}
+
+.panchanga-days {
+  max-width: 820px;
+  margin: 0 auto 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.panchanga-days__btn,
+.panchanga-days__today {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid #fcd34d;
+  color: #9a3412;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.panchanga-days__today.is-on {
+  background: linear-gradient(90deg, #ea580c, #d97706);
+  border-color: transparent;
+  color: #fff;
+}
+
+.panchanga-card__head {
+  text-align: center;
+}
+
+.panchanga-card__place {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ea580c, #d97706);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.panchanga-card h2 {
+  margin: 0;
+  font-family: var(--font-heading-kn), "Noto Serif Kannada", serif;
+  font-size: clamp(22px, 4.6vw, 30px);
+  color: #c2410c !important;
+}
+
+.panchanga-card h2 small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 16px;
+  color: #9a3412;
+  font-weight: 400;
+}
+
+.panchanga-card__sankalpa {
+  margin: 14px auto 4px;
+  max-width: 640px;
+  font-family: var(--font-heading-kn), "Noto Serif Kannada", serif;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #7c2d12;
+}
+
+.panchanga-card__sankalpa-en,
+.panchanga-card__shaka {
+  margin: 0 auto;
+  max-width: 640px;
+  font-size: 13.5px;
+  color: #92400e;
+}
+
+.panchanga-card__shaka {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.panchanga-festival {
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.panchanga-festival a {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #7c2d12;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.panchanga-angas {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.panchanga-anga {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+}
+
+.panchanga-anga__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.panchanga-anga strong {
+  font-family: var(--font-heading-kn), "Noto Serif Kannada", serif;
+  font-size: 21px;
+  color: #7c2d12;
+}
+
+.panchanga-anga__en {
+  font-size: 14px;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.panchanga-anga__extra,
+.panchanga-anga__next {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.panchanga-anga__until {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.panchanga-times {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.panchanga-times section {
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+}
+
+.panchanga-times--avoid {
+  background: #fff7f5 !important;
+  border-color: #fecaca !important;
+}
+
+.panchanga-times--good {
+  background: #f7fdf4 !important;
+  border-color: #bbf7d0 !important;
+}
+
+.panchanga-times h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #7c2d12;
+}
+
+.panchanga-times dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  font-size: 14px;
+}
+
+.panchanga-times dt {
+  color: var(--color-text-secondary);
+}
+
+.panchanga-times dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-text-strong);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.panchanga-card__share {
+  margin: 18px auto 0;
+  display: flex;
+}
+
+.panchanga-note {
+  max-width: 820px;
+  margin: 16px auto 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.panchanga-links {
+  max-width: 820px;
+  margin: 18px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.panchanga-links a {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid #f59e0b;
+  color: #9a3412;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- home: today's panchanga strip ---------- */
+
+.home-panchanga {
+  padding: 0 5%;
+  margin: 26px auto 0;
+  max-width: 900px;
+}
+
+.home-panchanga__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #fff8ea;
+  border: 1.5px solid #f59e0b;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 10px 26px rgba(194, 65, 12, 0.1);
+}
+
+.home-panchanga__label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.home-panchanga__main {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-panchanga__main strong {
+  font-family: var(--font-heading-kn), "Noto Serif Kannada", serif;
+  font-size: 18px;
+  color: #7c2d12;
+}
+
+.home-panchanga__main span {
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.home-panchanga__rahu {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.home-panchanga__cta {
+  font-weight: 700;
+  color: #c2410c;
+  white-space: nowrap;
+}
+
+/* ---------- daily tools grid (home + hub) ---------- */
+
+.daily-tools {
+  padding: 0 5%;
+  margin: 18px auto 0;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.daily-tools a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+  text-align: center;
+  text-decoration: none;
+  color: #7c2d12;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.07);
+}
+
+.daily-tools a span:first-child {
+  font-size: 26px;
+}
+
+.daily-tools a small {
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 560px) {
+  .panchanga-page,
+  .japa-page,
+  .vows-page,
+  .gift-page {
+    padding: 56px 16px 48px;
+  }
+
+  .panchanga-card,
+  .japa-card,
+  .vows-card,
+  .gift-card {
+    padding: 20px 14px 18px;
+  }
+
+  .panchanga-days__btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .daily-tools {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- japa counter ---------- */
+
+.japa-card {
+  max-width: 560px;
+  text-align: center;
+}
+
+.japa-card--loading {
+  min-height: 520px;
+}
+
+.japa-setup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+
+.japa-setup label,
+.vows-form label,
+.gift-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.japa-setup select,
+.japa-setup input,
+.vows-form select,
+.vows-form input,
+.gift-form select,
+.gift-form input,
+.gift-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #f59e0b;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.japa-mantra {
+  margin: 18px 0 8px;
+  font-family: var(--font-heading-kn), "Noto Serif Kannada", serif;
+  font-size: clamp(19px, 4.4vw, 24px);
+  line-height: 1.5;
+  color: #7c2d12;
+}
+
+.japa-bead {
+  position: relative;
+  width: min(270px, 78vw);
+  aspect-ratio: 1;
+  margin: 6px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #fffdf6 0%, #fde7b8 62%, #f8c77a 100%);
+  box-shadow: 0 16px 36px rgba(194, 65, 12, 0.22), inset 0 -6px 14px rgba(180, 83, 9, 0.18);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform 0.08s ease;
+}
+
+.japa-bead:active {
+  transform: scale(0.97);
+}
+
+.japa-bead:focus-visible {
+  outline: 3px solid #c2410c;
+  outline-offset: 4px;
+}
+
+.japa-bead svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.japa-bead__track {
+  fill: none;
+  stroke: rgba(180, 83, 9, 0.15);
+  stroke-width: 10;
+}
+
+.japa-bead__progress {
+  fill: none;
+  stroke: #ea580c;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.15s ease;
+}
+
+.japa-bead__count {
+  position: relative;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: clamp(56px, 16vw, 76px);
+  line-height: 1;
+  color: #7c2d12;
+}
+
+.japa-bead__of {
+  position: relative;
+  font-size: 15px;
+  color: #9a3412;
+}
+
+.japa-bead__hint {
+  position: relative;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.japa-flash {
+  min-height: 24px;
+  margin: 12px 0 4px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+.japa-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.japa-stats div {
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+}
+
+.japa-stats strong {
+  display: block;
+  font-size: 19px;
+  color: #7c2d12;
+}
+
+.japa-stats span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.japa-target {
+  height: 8px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: rgba(180, 83, 9, 0.15);
+  overflow: hidden;
+}
+
+.japa-target span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ea580c, #16a34a);
+  transition: width 0.2s ease;
+}
+
+.japa-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.japa-actions button {
+  padding: 8px 12px;
+  border: 1.5px solid #fcd34d;
+  border-radius: 999px;
+  background: #fff;
+  color: #9a3412;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.japa-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.japa-actions button.is-danger {
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.japa-week {
+  margin-top: 18px;
+}
+
+.japa-week h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #7c2d12;
+}
+
+.japa-week__bars {
+  height: 120px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+
+.japa-week__bars > div {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+}
+
+.japa-week__bar {
+  width: 70%;
+  max-height: 78px;
+  border-radius: 6px 6px 2px 2px;
+  background: #fcd34d;
+}
+
+.japa-week__bars .is-today .japa-week__bar {
+  background: #ea580c;
+}
+
+.japa-week__n {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.japa-week__d {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.japa-note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 420px) {
+  .japa-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- shloka image (WhatsApp status) ---------- */
+
+.shloka-image__btn {
+  margin: 10px auto 0;
+  display: flex;
+  background: #fff;
+  border: 1.5px solid #f59e0b;
+  color: #9a3412;
+}
+
+.shloka-image {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.shloka-image__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 10, 0, 0.6);
+}
+
+.shloka-image__panel {
+  position: relative;
+  max-width: 420px;
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff8ea;
+  text-align: center;
+}
+
+.shloka-image__img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.shloka-image__making {
+  padding: 120px 0;
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.shloka-image__hint {
+  margin: 12px 0;
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.shloka-image__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* ---------- parayana vows ---------- */
+
+.vows-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vows-card {
+  max-width: none;
+  width: 100%;
+}
+
+.vows-card h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 22px;
+  color: #c2410c !important;
+  text-align: center;
+}
+
+.vows-list,
+.vows-done {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vow {
+  padding: 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+}
+
+.vow__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vow__head strong {
+  font-size: 17px;
+  color: #7c2d12;
+}
+
+.vow__head span,
+.vow__meta {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.vow__today {
+  margin: 10px 0 8px;
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.vow__today.is-done {
+  color: #15803d;
+}
+
+.vow__behind {
+  font-weight: 600;
+  color: #b45309;
+}
+
+.vow__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vow__days span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fde3b0;
+}
+
+.vow__days span.is-done {
+  background: #16a34a;
+}
+
+.vow__days span.is-today {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #ea580c;
+}
+
+.vow__meta {
+  margin: 8px 0 0;
+}
+
+.vow__actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vow__del {
+  color: #b91c1c !important;
+}
+
+.vows-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vows-form__hint {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.vows-form__warn {
+  color: #b45309;
+}
+
+.vows-form__saved {
+  margin: 0;
+  font-weight: 700;
+  color: #15803d;
+  text-align: center;
+}
+
+.vows-empty {
+  text-align: center;
+}
+
+.vows-empty .vow__actions {
+  justify-content: center;
+}
+
+.vows-done li {
+  font-size: 14px;
+  color: var(--color-text-strong);
+}
+
+/* home: today's vow portion */
+.today-vows {
+  max-width: 900px;
+  margin: 12px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.today-vow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff8ea;
+  border: 1.5px solid #f59e0b;
+}
+
+.today-vow.is-done {
+  border-color: #86efac;
+  background: #f4fdf6;
+}
+
+.today-vow__icon {
+  font-size: 28px;
+}
+
+.today-vow__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-vow__label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.today-vow__body strong {
+  color: #7c2d12;
+}
+
+.today-vow__body span:last-child {
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 480px) {
+  .today-vow {
+    flex-wrap: wrap;
+  }
+
+  .today-vow .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ---------- gift a book (/gift, /gift/order/…, /redeem) ---------- */
+
+.gift-page > .gift-card + .gift-card,
+.gift-page > .gift-card + section {
+  margin-top: 18px;
+}
+
+.gift-card {
+  max-width: 620px;
+}
+
+.gift-card h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 21px;
+  color: #c2410c !important;
+  text-align: center;
+}
+
+.gift-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gift-preview,
+.redeem-preview {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+}
+
+.gift-preview img,
+.redeem-preview img {
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.gift-preview div,
+.redeem-preview div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gift-preview strong,
+.redeem-preview strong {
+  color: #7c2d12;
+  font-size: 16px;
+}
+
+.gift-preview span,
+.redeem-preview span {
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.redeem-preview {
+  margin-bottom: 16px;
+}
+
+.redeem-preview__label {
+  font-weight: 800;
+  color: #b45309 !important;
+}
+
+.redeem-preview__msg {
+  font-style: italic;
+}
+
+.gift-qty {
+  display: flex;
+  gap: 6px;
+}
+
+.gift-qty input {
+  text-align: center;
+  font-size: 18px !important;
+  font-weight: 700;
+}
+
+.gift-qty button,
+.gift-quick button {
+  min-width: 44px;
+  border: 1.5px solid #f59e0b;
+  border-radius: 10px;
+  background: #fff;
+  color: #9a3412;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gift-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.gift-quick button {
+  min-width: 0;
+  padding: 4px 12px;
+  font-size: 14px;
+  border-radius: 999px;
+}
+
+.gift-quick button.is-on {
+  background: linear-gradient(90deg, #ea580c, #d97706);
+  border-color: transparent;
+  color: #fff;
+}
+
+.gift-total {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 16px;
+  color: var(--color-text-strong);
+}
+
+.gift-total strong {
+  font-size: 22px;
+  color: #7c2d12;
+}
+
+.gift-summary {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+  text-align: center;
+}
+
+.gift-summary p {
+  margin: 0 0 4px;
+}
+
+.gift-back {
+  border: 0;
+  background: none;
+  color: #c2410c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gift-pay__title {
+  margin-top: 20px !important;
+  font-size: 18px !important;
+}
+
+.gift-orders ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gift-orders a {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #fde3b0;
+  text-decoration: none;
+  color: #7c2d12;
+}
+
+.gift-orders a span {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.gift-how ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.gift-how p {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.gift-pending,
+.redeem-used {
+  text-align: center;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.redeem-input {
+  font-family: ui-monospace, monospace;
+  font-size: 20px !important;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.redeem-error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-weight: 600;
+  text-align: center;
+}
+
+.redeem-done {
+  text-align: center;
+}
+
+.redeem-done__icon {
+  margin: 0;
+  font-size: 44px;
+}
+
+/* the buyer's codes */
+.gift-codes {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.gift-codes__bar {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.gift-codes__bar p {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: #7c2d12;
+}
+
+.gift-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.gift-voucher {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(234, 88, 12, 0.12), transparent 70%),
+    #fffaf0;
+  border: 2px solid #f59e0b;
+  box-shadow: inset 0 0 0 5px #fffaf0, inset 0 0 0 6px rgba(234, 88, 12, 0.3);
+  break-inside: avoid;
+}
+
+.gift-voucher.is-used {
+  opacity: 0.6;
+}
+
+.gift-voucher__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.gift-voucher__label {
+  font-family: var(--font-heading-kn), "Noto Serif Kannada", serif;
+  font-size: 20px;
+  color: #c2410c;
+}
+
+.gift-voucher__label-en {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.gift-voucher__occasion {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #7c2d12;
+}
+
+.gift-voucher__body {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.gift-voucher__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gift-voucher__text strong {
+  font-size: 16px;
+  color: #7c2d12;
+}
+
+.gift-voucher__from {
+  font-size: 13px;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.gift-voucher__msg {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+.gift-voucher__qr {
+  flex: 0 0 104px;
+  width: 104px;
+  height: 104px;
+}
+
+.gift-voucher__qr svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gift-voucher__code {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1.5px dashed #d97706;
+  background: #fff;
+}
+
+.gift-voucher__code span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.gift-voucher__code strong {
+  font-family: ui-monospace, monospace;
+  font-size: 19px;
+  letter-spacing: 1.5px;
+  color: #7c2d12;
+}
+
+.gift-voucher__how,
+.gift-voucher__brand {
+  margin: 0;
+  font-size: 11.5px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.gift-voucher__brand {
+  font-weight: 700;
+  color: #9a3412;
+}
+
+.gift-voucher__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.gift-voucher__actions button {
+  padding: 6px 12px;
+  border: 1.5px solid #fcd34d;
+  border-radius: 999px;
+  background: #fff;
+  color: #9a3412;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gift-voucher__used {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+/* "Gift this book" on the book page */
+.gift-book-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-weight: 700;
+  color: #c2410c;
+  text-decoration: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .gift-cards,
+  .gift-cards * {
+    visibility: visible;
+  }
+
+  .gift-cards {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10mm;
+  }
+
+  .gift-noprint,
+  .gift-voucher.is-used {
+    display: none !important;
+  }
+
+  .gift-voucher {
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

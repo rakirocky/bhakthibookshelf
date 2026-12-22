@@ -38,11 +38,15 @@ export class OrderRepository {
             gst_number,
             total_amount,
             promoter_id,
-            customer_id
+            customer_id,
+            is_gift,
+            gift_occasion,
+            gift_from,
+            gift_message
         )
         VALUES
         (
-            $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13
+            $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17
         )
         RETURNING id, order_number
         `,
@@ -60,6 +64,10 @@ export class OrderRepository {
           order.total_amount,
           promoterId ?? null,
           customerId ?? null,
+          !!order.gift,
+          order.gift?.occasion ?? null,
+          order.gift?.from ?? null,
+          order.gift?.message ?? null,
         ]
       );
 
@@ -212,6 +220,10 @@ export class OrderRepository {
         o.created_at,
         o.invoice_no,
         o.invoiced_at,
+        o.is_gift,
+        o.gift_occasion,
+        o.gift_from,
+        o.gift_message,
         p.name AS promoter_name,
         p.code AS promoter_code
       FROM orders o
@@ -378,7 +390,15 @@ export class OrderRepository {
       JOIN order_items oi ON oi.order_id = o.id
       WHERE o.customer_id = $1
         AND o.payment_status = 'PAID'
+        AND NOT o.is_gift
         AND oi.book_id = $2
+      UNION ALL
+      -- a gift code this customer redeemed (migration 038)
+      SELECT 1
+      FROM gift_codes g
+      JOIN orders go ON go.id = g.order_id AND go.payment_status = 'PAID'
+      WHERE g.redeemed_by = $1
+        AND g.book_id = $2
       LIMIT 1
       `,
       [customerId, bookId]
@@ -394,11 +414,21 @@ export class OrderRepository {
       `
       SELECT DISTINCT
         b.id, b.slug, b.title, b.author, b.cover_image
-      FROM orders o
-      JOIN order_items oi ON oi.order_id = o.id
-      JOIN books b ON b.id = oi.book_id
-      WHERE o.customer_id = $1
-        AND o.payment_status = 'PAID'
+      FROM books b
+      WHERE b.id IN (
+        SELECT oi.book_id
+        FROM orders o
+        JOIN order_items oi ON oi.order_id = o.id
+        WHERE o.customer_id = $1
+          AND o.payment_status = 'PAID'
+          AND NOT o.is_gift
+        UNION
+        -- books received as gifts (migration 038)
+        SELECT g.book_id
+        FROM gift_codes g
+        JOIN orders go ON go.id = g.order_id AND go.payment_status = 'PAID'
+        WHERE g.redeemed_by = $1
+      )
       ORDER BY b.title ASC
       `,
       [customerId]

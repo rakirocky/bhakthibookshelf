@@ -5,6 +5,7 @@ import { FestivalService } from "../../lib/services/festivalService";
 import Link from "next/link";
 
 import ShareShloka from "./ShareShloka";
+import ShlokaImage from "./ShlokaImage";
 
 /**
  * Home page "Today's Shloka" — a new verse each day (India date), shown
@@ -58,6 +59,31 @@ export default async function DailyShloka() {
               : "🪔 ಇಂದಿನ ಶ್ಲೋಕ · Today's Shloka"
           }\n\n${lines.join("\n")}\n— ${shloka.source.kn}\n\nಅರ್ಥ: ${shloka.meaning.kn}\n\nMeaning: ${shloka.meaning.en}`}
           label={t("shloka.share")}
+        />
+
+        <ShlokaImage
+          card={{
+            heading: festival ? festival.greeting.kn : "ಇಂದಿನ ಶ್ಲೋಕ",
+            headingEn: festival ? festival.greeting.en : "Today's Shloka",
+            lines,
+            source: shloka.source.kn,
+            meaningKn: shloka.meaning.kn,
+            meaningEn: shloka.meaning.en,
+            date: new Date().toLocaleDateString("en-IN", {
+              timeZone: "Asia/Kolkata",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }),
+          }}
+          label={t("shloka.image")}
+          labels={{
+            share: t("shloka.imageShare"),
+            download: t("shloka.imageDownload"),
+            close: t("shloka.imageClose"),
+            making: t("shloka.imageMaking"),
+            hint: t("shloka.imageHint"),
+          }}
         />
 
         <Link href="/festivals" className="daily-shloka__calendar">

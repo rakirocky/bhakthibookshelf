@@ -8,7 +8,17 @@ import { useCart } from "@/app/hooks/useCart";
 import { openRazorpayCheckout } from "@/app/lib/razorpayClient";
 import { useT } from "@/app/lib/i18n/I18nProvider";
 
-export default function CheckoutForm() {
+/** Gift a book (/gift): this form then buys gift codes for one book
+ *  instead of checking out the cart. */
+export interface GiftCheckout {
+  bookId: number;
+  quantity: number;
+  occasion: string;
+  from: string;
+  message: string;
+}
+
+export default function CheckoutForm({ gift }: { gift?: GiftCheckout } = {}) {
   const { t } = useT();
   const router = useRouter();
 
@@ -77,8 +87,16 @@ export default function CheckoutForm() {
       return;
     }
 
-    clearCart();
+    finish(orderNumber);
+  }
 
+  // where to go once an order is placed/paid
+  function finish(orderNumber: string) {
+    if (gift) {
+      router.push(`/gift/order/${encodeURIComponent(orderNumber)}`);
+      return;
+    }
+    clearCart();
     router.push(`/order-success?order=${orderNumber}`);
   }
 
@@ -100,7 +118,7 @@ export default function CheckoutForm() {
         amount: order.amount,
         currency: order.currency,
         name: "Bhakthi Bookshelf",
-        description: `Order ${order.orderNumber}`,
+        description: gift ? `Gift order ${order.orderNumber}` : `Order ${order.orderNumber}`,
         prefill: order.prefill,
       });
 
@@ -161,11 +179,25 @@ export default function CheckoutForm() {
 
       total_amount: total,
 
-      items: items.map((x) => ({
-        book_id: x.id,
-        quantity: x.quantity,
-        price: x.price,
-      })),
+      items: gift
+        ? [{ book_id: gift.bookId, quantity: gift.quantity, price: 0 }]
+        : items.map((x) => ({
+            book_id: x.id,
+            quantity: x.quantity,
+            price: x.price,
+          })),
+
+      // prices always come from the server; these are only the gift's details
+      ...(gift
+        ? {
+            gift: {
+              quantity: gift.quantity,
+              occasion: gift.occasion,
+              from: gift.from,
+              message: gift.message,
+            },
+          }
+        : {}),
     };
 
     setLoading(true);
@@ -192,7 +224,7 @@ export default function CheckoutForm() {
       if (response.status === 401) {
         // Stale/superseded login — send them to sign in before any
         // payment starts; the login page brings them back here.
-        router.push("/account/login?from=/checkout");
+        router.push(`/account/login?from=${encodeURIComponent(gift ? window.location.pathname + window.location.search : "/checkout")}`);
         return;
       }
 
@@ -205,11 +237,7 @@ export default function CheckoutForm() {
       // integration existed, order just sits PENDING for manual
       // admin confirmation.
       if (!data.razorpayOrderId) {
-        clearCart();
-
-        router.push(
-          `/order-success?order=${data.orderNumber}`
-        );
+        finish(data.orderNumber);
         return;
       }
 

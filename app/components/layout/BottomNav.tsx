@@ -73,6 +73,10 @@ const TABS: Tab[] = [
 // storeShow: also shown in the Play Billing app (it sells there).
 const MORE_LINKS: { href: string; label: I18nKey; webOnly?: boolean; storeShow?: boolean }[] = [
   { href: "/downloads", label: "nav.downloads" },
+  { href: "/panchanga", label: "panchanga.title" },
+  { href: "/japa", label: "japa.title" },
+  { href: "/vows", label: "vows.title" },
+  { href: "/gift", label: "gift.title", webOnly: true },
   { href: "/wishlist", label: "wishlist.title", webOnly: true },
   { href: "/subscribe", label: "nav.subscribe", webOnly: true, storeShow: true },
   { href: "/about", label: "nav.about" },

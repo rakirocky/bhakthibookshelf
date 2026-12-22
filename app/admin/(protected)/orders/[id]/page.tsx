@@ -5,6 +5,7 @@ import StatusBadge from "@/app/components/admin/StatusBadge";
 import EmailInvoiceButton from "@/app/components/admin/EmailInvoiceButton";
 import { OrderService } from "@/app/lib/services/orderService";
 import { formatInvoiceNumber } from "@/app/lib/invoiceNumber";
+import { GiftService } from "@/app/lib/services/giftService";
 
 export default async function AdminOrderDetailPage({
   params,
@@ -21,6 +22,12 @@ export default async function AdminOrderDetailPage({
     notFound();
   }
 
+  // Gift orders (migration 038): the codes and who has used them
+  if (order.is_gift && order.payment_status === "PAID") {
+    await GiftService.ensureCodes(order.id);
+  }
+  const giftCodes = order.is_gift ? await GiftService.codesForOrder(order.id) : [];
+
   return (
     <div>
       <div
@@ -35,6 +42,7 @@ export default async function AdminOrderDetailPage({
         <div>
           <h1 style={{ marginBottom: 6 }}>
             Order {order.order_number}
+            {order.is_gift && " 🎁 Gift"}
           </h1>
 
           <div
@@ -268,6 +276,54 @@ export default async function AdminOrderDetailPage({
 
         </div>
       </div>
+
+      {order.is_gift && (
+        <div
+          style={{
+            marginTop: 20,
+            background: "var(--color-white)",
+            border: "1px solid var(--color-border)",
+            borderRadius: 12,
+            padding: 25,
+          }}
+        >
+          <h2 style={{ marginTop: 0 }}>
+            Gift codes ({giftCodes.filter((c) => c.redeemed_at).length} of {giftCodes.length} used)
+          </h2>
+          <p style={{ color: "var(--color-text-secondary)", marginTop: 0 }}>
+            {[order.gift_occasion, order.gift_from && `from ${order.gift_from}`].filter(Boolean).join(" · ") || "—"}
+            {order.gift_message && <><br />“{order.gift_message}”</>}
+            <br />
+            Bought as a gift: the buyer does not get the book themselves. Codes are made once the order is PAID.
+          </p>
+          {giftCodes.length > 0 && (
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 420 }}>
+                <thead>
+                  <tr style={{ background: "var(--color-bg-subtle)" }}>
+                    <th align="left" style={{ padding: 10 }}>Code</th>
+                    <th align="left">Used by</th>
+                    <th align="left">When</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {giftCodes.map((c) => (
+                    <tr key={c.code} style={{ borderBottom: "1px solid var(--color-border)" }}>
+                      <td style={{ padding: 10, fontFamily: "monospace", fontWeight: 700 }}>{c.code}</td>
+                      <td>{c.redeemed_at ? c.redeemed_by_name ?? "(deleted account)" : "—"}</td>
+                      <td>
+                        {c.redeemed_at
+                          ? new Date(c.redeemed_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+                          : "not used yet"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
