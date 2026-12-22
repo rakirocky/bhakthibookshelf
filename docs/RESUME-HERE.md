@@ -51,6 +51,12 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
   GOOGLE_PLAY_SYNC_ACTIVATE=1. AFTER BILLDESK APPROVAL (replaces step 3's bulk.mjs for books): activate plan_1 (bulk.mjs does it; refresh books.json first),
   set that env, reload pm2, press "Sync to Google Play".
 
+## PARKED 2026-12-16 evening - TOUR GUIDE (owner: "tomorrow will see")
+- Built + tested locally (smoke 85/85), NOT committed, NOT deployed: changes sit uncommitted in the laptop working tree (do not discard).
+  app/components/tour/{SiteTour,TourButton}.tsx, app/styles/tour.css, data-tour marks in Navbar/BottomNav, "How to use" in Footer + More
+  menu, tour.* strings (EN + KN, Kannada pending client review), tour checks in scripts/smoke-test.mjs.
+- Previews: ~/Pictures/Tour-Guide-Preview/{phone,computer}.png. NEXT: owner looks, then on "yes" commit + push + deploy (no migration).
+
 ## Next steps — in order (owner will say "Google approved")
 1. Verify the Play link returns 200 — check FROM THE SERVER (office network blocks laptop requests):
    `ssh -i ~/mykey.pem ubuntu@43.204.253.174 'curl -s -o /dev/null -w "%{http_code}\n" "https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app"'`
@@ -76,3 +82,12 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
 - Service-account key: laptop ~/keystores/play-service-account.json (never commit/share).
 - Owner screenshots: ~/Pictures/Screenshots ("check latest ss" = newest file).
 - Every prod deploy: `pm2 scale bhakthi-app 1` BEFORE `npm run build` (2 GB RAM, OOM otherwise), scale back to 2 after.
+
+## Update 2026-12-22
+- **Tour guide DEPLOYED** `b664fbc` (owner said yes). Prod smoke 87/87 via tunnel; fresh browser shows English invite ("New here? / Show me around").
+  Kannada tour strings still pending client review (Kannada UI is off).
+- **BillDesk: physical verification DONE** (owner, 2026-12-22). Waiting for final clearance. Play link re-checked from server = 200.
+- NEXT when owner says cleared: confirm Play Console → Settings → Payments profile shows no "Issue with account" on both merchant
+  accounts → activate ONE ₹29 book → owner licence-tester test purchase on phone → then activate all (plan_1 via bulk.mjs,
+  GOOGLE_PLAY_SYNC_ACTIVATE=1 on prod, pm2 reload, "Sync to Google Play") → listing screenshots 3+5 + buy text → RTDN env
+  (GOOGLE_PLAY_RTDN_AUDIENCE / _EMAIL, not set yet).
