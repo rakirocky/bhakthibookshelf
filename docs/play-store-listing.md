@@ -59,9 +59,12 @@ on this laptop, where the keystore lives.
 
 ## Short description (80 characters max)
 
-> Devotional e-books in English & Kannada. Read online or download for offline.
+> Kannada & English devotional books: Ramayana, temple stories, read offline
 
-*(77 characters)*
+*(74 characters; LIVE since 2026-12-22. Before: "Devotional e-books in English & Kannada. Read online or download for offline.")*
+
+**Kannada store page (kn-IN), added 2026-12-22:** name ಭಕ್ತಿ ಬುಕ್‌ಶೆಲ್ಫ್, Kannada short + full description. Texts: ~/Play-Upload/listing-kn/texts.py
+(KN_BUY_LATER = buying lines to add when Play buying goes live). Graphics fall back to the English ones.
 
 ## Full description (4000 characters max)
 
@@ -70,7 +73,7 @@ Bhakthi Bookshelf is a home for devotional reading — epics, scriptures, prayer
 divine stories and the glory of sacred places, in English and Kannada.
 
 WHAT YOU CAN DO
-• Browse more than 180 devotional e-books in English and Kannada, by category:
+• Browse more than 200 devotional e-books in English and Kannada, by category:
   Epics, Scriptures, Prayers, Divine Stories, Glory of Places and more
 • Filter the library by book language — All, English or Kannada
 • Buy a book once and keep it in your library, or choose Lifetime Access to

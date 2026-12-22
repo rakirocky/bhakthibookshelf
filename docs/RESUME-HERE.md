@@ -96,3 +96,6 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
   for 30 days after close/tap; hidden in our apps, admin, reader, checkout). Prod smoke 95/95.
   Still to do from the reachability list: promoter/WhatsApp messages → Play link; Kannada Play listing + short description;
   next app version: in-app review prompt, App Links (assetlinks.json), festival push notifications.
+- **Play store listing updated 2026-12-22** (API edit committed, goes through Google review): en-IN new short description + "more than 200";
+  NEW kn-IN page (ಭಕ್ತಿ ಬುಕ್‌ಶೆಲ್ಫ್). Scripts ~/Play-Upload/scripts/listing-{read,update}.mjs; texts + preview ~/Play-Upload/listing-kn/
+  (old text backup live-before-2026-12-22.BACKUP.json). When buying goes live: add KN_BUY_LATER lines to kn-IN + buy text to en-IN.
