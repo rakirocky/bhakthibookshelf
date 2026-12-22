@@ -199,8 +199,8 @@ async function BookDetails({ book }: { book: Book }) {
           {!hasAccess && <WishlistButton slug={book.slug} variant="full" />}
 
           {Number(book.discount_price ?? book.price) > 0 && (
-            // website only: the apps sell through the store
-            <Link href={`/gift?book=${encodeURIComponent(book.slug)}`} className="gift-book-link" data-web-only>
+            // website only, never inside an app (not even the APK with buying on)
+            <Link href={`/gift?book=${encodeURIComponent(book.slug)}`} className="gift-book-link" data-no-native>
               🎁 {(await getT())("gift.button")}
             </Link>
           )}

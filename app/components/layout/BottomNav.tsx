@@ -71,12 +71,13 @@ const TABS: Tab[] = [
 ];
 
 // storeShow: also shown in the Play Billing app (it sells there).
-const MORE_LINKS: { href: string; label: I18nKey; webOnly?: boolean; storeShow?: boolean }[] = [
+// noNative: hidden in every app build, even the APK with buying switched on.
+const MORE_LINKS: { href: string; label: I18nKey; webOnly?: boolean; storeShow?: boolean; noNative?: boolean }[] = [
   { href: "/downloads", label: "nav.downloads" },
   { href: "/panchanga", label: "panchanga.title" },
   { href: "/japa", label: "japa.title" },
   { href: "/vows", label: "vows.title" },
-  { href: "/gift", label: "gift.title", webOnly: true },
+  { href: "/gift", label: "gift.title", noNative: true },
   { href: "/wishlist", label: "wishlist.title", webOnly: true },
   { href: "/subscribe", label: "nav.subscribe", webOnly: true, storeShow: true },
   { href: "/about", label: "nav.about" },
@@ -273,6 +274,7 @@ export default function BottomNav() {
                   className="more-sheet__link"
                   data-web-only={link.webOnly || undefined}
                   data-store-show={link.storeShow || undefined}
+                  data-no-native={link.noNative || undefined}
                   onClick={() => setMoreOpen(false)}
                 >
                   {t(link.label)}

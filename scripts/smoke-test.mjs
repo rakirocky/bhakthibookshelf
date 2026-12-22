@@ -519,12 +519,17 @@ for (const [label, opts, expected] of [
     const s = await a.ev(`({ tile: [...document.querySelectorAll('.daily-tools a[href="/gift"]')].some(x => x.getClientRects().length),
       footer: [...document.querySelectorAll('footer a[href="/gift"], footer a[href="/redeem"]')].some(x => x.getClientRects().length),
       panchanga: !!document.querySelector('.home-panchanga__card')?.getClientRects().length })`);
+    // the More menu (phone bottom bar)
+    await a.ev(`document.querySelector('[data-tour="more"]')?.click()`);
+    await sleep(500);
+    s.more = await a.ev(`[...document.querySelectorAll('.more-sheet a[href="/gift"]')].some(x => x.getClientRects().length)`);
+    s.moreJapa = await a.ev(`[...document.querySelectorAll('.more-sheet a[href="/japa"]')].some(x => x.getClientRects().length)`);
     await a.go(`/books/${book.slug}`);
     const bookGift = await a.ev(`!!document.querySelector('.gift-book-link')?.getClientRects().length`);
     await a.go("/gift", 4500);
     const where = await a.ev("location.pathname");
-    check(`${platform} app: panchanga shown; no gift tile/footer link/book-page gift link; /gift → home`,
-      s.panchanga && !s.tile && !s.footer && !bookGift && where === "/", JSON.stringify({ ...s, bookGift, where }));
+    check(`${platform} app: panchanga + japa shown; no gift tile/footer/More-menu/book-page gift link; /gift → home`,
+      s.panchanga && s.moreJapa && !s.more && !s.tile && !s.footer && !bookGift && where === "/", JSON.stringify({ ...s, bookGift, where }));
     await a.close();
   }
 }
