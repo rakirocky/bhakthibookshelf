@@ -76,7 +76,7 @@ const profile = mkdtempSync(join(tmpdir(), "smoke-"));
 const proc = spawn(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
 for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { await sleep(200); } }
 
-async function openTab({ platform, width = 1280, height = 900, cookies = [] } = {}) {
+async function openTab({ platform, width = 1280, height = 900, cookies = [], ua } = {}) {
   const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
   const ws = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
@@ -89,6 +89,7 @@ async function openTab({ platform, width = 1280, height = 900, cookies = [] } = 
   const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable");
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+  if (ua) await send("Emulation.setUserAgentOverride", { userAgent: ua });
   for (const c of cookies) await send("Network.setCookie", { ...c, url: BASE });
   // "android-play" = an APK 1.9+ Play build (has the PlayBilling plugin)
   if (platform) {
@@ -442,6 +443,65 @@ for (const [label, opts, expected] of [
   const closed = await t.ev("!document.querySelector('.tour')");
   check(`tour on ${label}: not offered twice, replays from the menu, Esc closes`, !again && replay && closed, `again=${again} replay=${replay} closed=${closed}`);
   await t.close();
+}
+
+// 2g4. Android phone browsers: "Get the app on Google Play" bar (not on
+// desktop, not inside our apps, not on admin), closes and stays closed; the
+// footer has the Play badge with a small direct-APK link under it.
+{
+  const ANDROID_UA = "Mozilla/5.0 (Linux; Android 14; vivo 1938) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const PLAY = "https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app";
+  const bar = `(()=>{const b=document.querySelector('.play-banner');if(!b||b.offsetParent===null)return null;const r=b.getBoundingClientRect();
+    return {top:Math.round(r.top),h:Math.round(r.height),get:b.querySelector('.play-banner__get')?.href,text:b.innerText.replace(/\\s+/g,' ').trim(),
+      overflow:document.documentElement.scrollWidth>innerWidth+1}})()`;
+  const clear = (t) => t.send("Network.deleteCookies", { name: "bb_play_banner", url: BASE });
+
+  for (const width of [320, 400]) {
+    const t = await openTab({ width, height: 740, ua: ANDROID_UA });
+    await clear(t);
+    await t.go("/");
+    const b = await t.ev(bar);
+    check(`Android phone ${width}px: Play bar on top, links to the listing, no sideways scroll`,
+      b && b.top === 0 && b.get === PLAY && !b.overflow && t.errors.length === 0, JSON.stringify(b) + (t.errors[0] ?? ""));
+    await t.close();
+  }
+  {
+    const t = await openTab({ width: 400, height: 740, ua: ANDROID_UA });
+    await clear(t);
+    await t.go("/books");
+    await t.ev("document.querySelector('.play-banner__close').click()");
+    await sleep(300);
+    const gone = !(await t.ev(bar));
+    await t.go("/");
+    const stays = !(await t.ev(bar));
+    check("Play bar: close hides it, and it stays hidden on the next page", gone && stays, `gone=${gone} stays=${stays}`);
+    await clear(t);
+    await t.close();
+  }
+  for (const [label, opts] of [["desktop", {}], ["Android app", { platform: "android", width: 390, height: 780, ua: ANDROID_UA }],
+    ["Play app", { platform: "android-play", width: 390, height: 780, ua: ANDROID_UA }]]) {
+    const t = await openTab(opts);
+    await clear(t);
+    await t.go("/");
+    const b = await t.ev(bar);
+    check(`no Play bar on ${label}`, !b, JSON.stringify(b));
+    await t.close();
+  }
+  {
+    const t = await openTab({ width: 400, height: 740, ua: ANDROID_UA });
+    await clear(t);
+    await t.go("/reader");
+    check("no Play bar on the reader", !(await t.ev(bar)));
+    await t.close();
+  }
+  {
+    const t = await openTab();
+    await t.go("/");
+    const f = await t.ev(`({badge:document.querySelector('.footer-play-badge')?.href,img:(()=>{const i=document.querySelector('.footer-play-badge img');return i&&i.complete&&i.naturalWidth>0})(),
+      apk:document.querySelector('.footer-apk-link')?.getAttribute('href'),old:!!document.querySelector('.footer-app-buttons > a.footer-app-button')})`);
+    check("footer: Google Play badge + small APK link", f.badge === PLAY && f.img && f.apk?.endsWith("/downloads/bhakthi-bookshelf.apk") && !f.old, JSON.stringify(f));
+    await t.close();
+  }
 }
 
 // 2h. Admin portal (read-only), when credentials are given

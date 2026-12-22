@@ -4,6 +4,7 @@ import { Phone, Mail, Smartphone, Download } from "lucide-react";
 import Container from "../ui/Container";
 import TourButton from "../tour/TourButton";
 import { SOCIAL_LINKS } from "./SocialLinks";
+import { PLAY_STORE_LISTING_URL } from "../../lib/appLinks";
 import { getT } from "../../lib/i18n/server";
 import { BOOK_CATEGORIES, CATEGORY_LABEL } from "../../lib/categories";
 import { SettingsService, CONTACT_EMAIL_FALLBACK } from "../../lib/services/settingsService";
@@ -29,19 +30,13 @@ function AppleIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-// Direct APK link — there's no Play Store/App Store listing yet (still
-// pending submission), so this points straight at the signed release build.
-// Swap this for the real store link(s) once that submission goes live.
+// Direct APK download, kept as a small secondary link for people who
+// can't use Google Play. The Play Store listing is the main way to get the app.
 const APP_DOWNLOAD_URL = "https://bhakthibookshelf.in/downloads/bhakthi-bookshelf.apk";
 
-
-// Neither listing exists yet — see docs/play-store-listing.md (Play submission
-// still needs a developer account + Play Billing decision) and
-// android-capacitor-build-env notes (iOS needs a Mac/Xcode Cloud, not built
-// at all yet). Set these once each store listing is actually live; the icons
-// below only render when their URL is non-null, so nothing links to a 404
-// or an unrelated page in the meantime.
-const PLAY_STORE_URL: string | null = null;
+// iOS needs a Mac/Xcode Cloud, not built yet. Icons below only render when
+// their URL is non-null, so nothing links to a 404 in the meantime.
+const PLAY_STORE_URL: string | null = PLAY_STORE_LISTING_URL;
 const APP_STORE_URL: string | null = null;
 
 export default async function Footer() {
@@ -158,13 +153,26 @@ export default async function Footer() {
           </div>
 
           <div className="footer-app-buttons">
-            <a
-              href={APP_DOWNLOAD_URL}
-              className="footer-app-button"
-            >
-              <Download size={18} />
-              {t("footer.appButton")}
-            </a>
+            <div className="footer-play">
+              <a
+                href={PLAY_STORE_LISTING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-play-badge"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/google-play-badge.png"
+                  alt={t("footer.appPlay")}
+                  width={186}
+                  height={72}
+                />
+              </a>
+              <a href={APP_DOWNLOAD_URL} className="footer-apk-link">
+                <Download size={13} aria-hidden="true" />
+                {t("footer.appApk")}
+              </a>
+            </div>
 
             {/* no iOS build yet (needs a Mac / Xcode Cloud) — a disabled
                 placeholder until the App Store listing is live */}

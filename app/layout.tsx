@@ -11,7 +11,10 @@ import ServiceWorkerRegister from "./components/layout/ServiceWorkerRegister";
 import ReconcileOnResume from "./components/offline/ReconcileOnResume";
 import AppModeGuard from "./components/native/AppModeGuard";
 import PlayPurchaseSync from "./components/store/PlayPurchaseSync";
+import { cookies, headers } from "next/headers";
 import SiteTour from "./components/tour/SiteTour";
+import PlayAppBanner from "./components/layout/PlayAppBanner";
+import { PLAY_BANNER_COOKIE } from "./lib/appLinks";
 import TempleFrame from "./components/layout/TempleFrame";
 import { AnnouncementService } from "./lib/services/announcementService";
 import { SettingsService } from "./lib/services/settingsService";
@@ -127,6 +130,12 @@ export default async function RootLayout({
   const appCommerce = await SettingsService.isAppCommerceEnabled();
   const uiLang = await getUiLang();
 
+  // "Get the app" bar: Android phone browsers only, until dismissed.
+  const userAgent = (await headers()).get("user-agent") ?? "";
+  const showPlayBanner =
+    /Android/i.test(userAgent) &&
+    (await cookies()).get(PLAY_BANNER_COOKIE)?.value !== "hide";
+
   return (
     // suppressHydrationWarning: APP_MODE_SCRIPT sets data-app on <html>
     // before React hydrates, which React would otherwise flag.
@@ -149,6 +158,7 @@ export default async function RootLayout({
       <body>
         <I18nProvider lang={uiLang}>
         <Providers>
+          <PlayAppBanner show={showPlayBanner} />
           <AnnouncementBar announcements={announcements} />
           <Navbar />
           <TempleFrame>{children}</TempleFrame>

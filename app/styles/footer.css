@@ -219,6 +219,56 @@
 
 .footer-app-text{
     flex-direction:column;
+    max-width:100%;
 }
 
+.footer-app{
+    padding:24px 16px;
+}
+
+.footer-app-buttons{
+    max-width:100%;
+}
+
+.footer-app-button{
+    padding:12px 18px;
+}
+
+}
+/* Google Play badge (main) + small direct-APK link underneath */
+.footer-play{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+}
+
+.footer-play-badge{
+    display:inline-block;
+    line-height:0;
+    border-radius:12px;
+    transition:transform .25s;
+}
+
+.footer-play-badge:hover{
+    transform:translateY(-2px);
+}
+
+.footer-play-badge img{
+    height:72px;
+    width:auto;
+}
+
+.footer-apk-link{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:13px;
+    color:#bdbdbd;
+    text-decoration:underline;
+    text-underline-offset:2px;
+}
+
+.footer-apk-link:hover{
+    color:var(--color-white);
 }
