@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { useCart } from "@/app/hooks/useCart";
 
+import TourButton from "../tour/TourButton";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useT } from "@/app/lib/i18n/I18nProvider";
 import type { I18nKey } from "@/app/lib/i18n/dictionary";
@@ -31,6 +32,8 @@ type Tab = {
   icon: React.ReactNode;
   /** match nested routes too, e.g. /books/123 still lights up "Library" */
   matchPrefix?: boolean;
+  /** guided-tour step that points here */
+  tour?: string;
 };
 
 const TABS: Tab[] = [
@@ -44,6 +47,7 @@ const TABS: Tab[] = [
   {
     href: "/books",
     label: "nav.library",
+    tour: "library",
     matchPrefix: true,
     icon: (
       <>
@@ -55,6 +59,7 @@ const TABS: Tab[] = [
   {
     href: "/account",
     label: "nav.account",
+    tour: "account",
     matchPrefix: true,
     icon: (
       <>
@@ -162,6 +167,7 @@ export default function BottomNav() {
           <Link
             key={tab.href}
             href={tab.href}
+            data-tour={tab.tour}
             className={isActive(tab) ? "bottom-nav__item is-active" : "bottom-nav__item"}
             aria-current={isActive(tab) ? "page" : undefined}
           >
@@ -173,6 +179,7 @@ export default function BottomNav() {
         <Link
           href="/downloads"
           data-app-only
+          data-tour="downloads"
           className={
             pathname === "/downloads"
               ? "bottom-nav__item is-active"
@@ -193,6 +200,7 @@ export default function BottomNav() {
         <Link
           href="/cart"
           data-web-only
+          data-tour="cart"
           className={
             pathname === "/cart"
               ? "bottom-nav__item is-active"
@@ -224,6 +232,7 @@ export default function BottomNav() {
               ? "bottom-nav__item is-active"
               : "bottom-nav__item"
           }
+          data-tour="more"
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
           onClick={() => setMoreOpen((v) => !v)}
@@ -265,6 +274,10 @@ export default function BottomNav() {
                   {t(link.label)}
                 </Link>
               ))}
+              <TourButton
+                className="more-sheet__link"
+                onOpen={() => setMoreOpen(false)}
+              />
             </div>
             <div className="more-sheet__footer">
               <LanguageSwitcher />

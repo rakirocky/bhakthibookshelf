@@ -22,6 +22,7 @@ export default function Navbar() {
     <button
       type="button"
       className={`nav-search ${extraClass}`}
+      data-tour="search"
       aria-label={t("search.open")}
       onClick={() => {
         setMenuOpen(false);
@@ -110,6 +111,7 @@ export default function Navbar() {
 
           <Link
             href="/books"
+            data-tour="library"
             onClick={() => setMenuOpen(false)}
           >
             {t("nav.library")}
@@ -147,6 +149,7 @@ export default function Navbar() {
 
           <Link
             href="/downloads"
+            data-tour="downloads"
             onClick={() => setMenuOpen(false)}
           >
             {t("nav.downloads")}
@@ -154,6 +157,7 @@ export default function Navbar() {
 
           <Link
             href="/account"
+            data-tour="account"
             onClick={() => setMenuOpen(false)}
           >
             {t("nav.myAccount")}
@@ -161,11 +165,15 @@ export default function Navbar() {
 
           {searchButton("nav-search--desktop")}
 
-          <LanguageSwitcher />
+          <div data-tour="language">
+            <LanguageSwitcher />
+          </div>
 
           <span data-web-only className="nav-badges">
             <WishlistBadge />
-            <CartBadge />
+            <span data-tour="cart">
+              <CartBadge />
+            </span>
           </span>
 
         </nav>

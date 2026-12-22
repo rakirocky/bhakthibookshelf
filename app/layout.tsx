@@ -11,6 +11,7 @@ import ServiceWorkerRegister from "./components/layout/ServiceWorkerRegister";
 import ReconcileOnResume from "./components/offline/ReconcileOnResume";
 import AppModeGuard from "./components/native/AppModeGuard";
 import PlayPurchaseSync from "./components/store/PlayPurchaseSync";
+import SiteTour from "./components/tour/SiteTour";
 import TempleFrame from "./components/layout/TempleFrame";
 import { AnnouncementService } from "./lib/services/announcementService";
 import { SettingsService } from "./lib/services/settingsService";
@@ -152,6 +153,7 @@ export default async function RootLayout({
           <Navbar />
           <TempleFrame>{children}</TempleFrame>
           <BottomNav />
+          <SiteTour />
           <ServiceWorkerRegister />
           <ReconcileOnResume />
           <AppModeGuard />

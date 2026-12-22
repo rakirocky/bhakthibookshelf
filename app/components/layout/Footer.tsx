@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Phone, Mail, Smartphone, Download } from "lucide-react";
 
 import Container from "../ui/Container";
+import TourButton from "../tour/TourButton";
 import { SOCIAL_LINKS } from "./SocialLinks";
 import { getT } from "../../lib/i18n/server";
 import { BOOK_CATEGORIES, CATEGORY_LABEL } from "../../lib/categories";
@@ -135,6 +136,8 @@ export default async function Footer() {
             <p><Mail size={16} /> <a href={`mailto:${email}`}>{email}</a></p>
 
             <Link href="/contact">{t("footer.contactUs")}</Link>
+
+            <TourButton className="footer-tour" />
 
             <Link href="/privacy-policy">{t("footer.privacy")}</Link>
 

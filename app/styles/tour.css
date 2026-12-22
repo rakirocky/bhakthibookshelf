@@ -1,0 +1,162 @@
+/* Guided tour (components/tour) */
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 4000; /* above header, bottom bar, search */
+  touch-action: none;
+}
+
+/* the hole: everything outside it is dimmed by the huge shadow */
+.tour__spot {
+  position: absolute;
+  border-radius: 14px;
+  outline: 3px solid #fbbf24;
+  box-shadow: 0 0 0 200vmax rgba(28, 20, 12, 0.66);
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+.tour__card,
+.tour-invite {
+  box-sizing: border-box;
+  background: #fffbf1;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+}
+
+.tour__card {
+  position: absolute;
+  width: min(340px, calc(100vw - 24px));
+  padding: 18px;
+  outline: none;
+}
+
+.tour__card h2 {
+  margin: 0 36px 6px 0;
+  font-size: 20px;
+  color: #7c2d12;
+}
+
+.tour__card p,
+.tour-invite p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.tour__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #7c2d12;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tour__count {
+  margin-right: auto;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.tour-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: #7c2d12;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tour-btn--main {
+  background: var(--color-primary-strong);
+  color: var(--color-white);
+}
+
+.tour-btn--main:hover {
+  background: var(--color-primary-strong-hover);
+}
+
+/* first visit: small offer in the corner, nothing is blocked */
+.tour-invite {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 998; /* under the header and menus */
+  width: min(340px, calc(100vw - 24px));
+  padding: 16px 18px;
+  animation: tour-in 0.25s ease;
+}
+
+.tour-invite strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+  color: #7c2d12;
+}
+
+@media (max-width: 860px) {
+  .tour-invite {
+    right: 12px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)); /* clear of the bottom bar */
+  }
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__spot {
+    transition: none;
+  }
+
+  .tour-invite {
+    animation: none;
+  }
+}
+
+/* "How to use" among the footer links / in the More sheet */
+.footer-links button.footer-tour {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #d6d6d6;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer-links button.footer-tour:hover {
+  color: var(--color-primary);
+}
+
+button.more-sheet__link {
+  width: 100%;
+  border-width: 0 0 1px;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}

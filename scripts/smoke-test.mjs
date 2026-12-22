@@ -395,6 +395,55 @@ const realErrors = (t) => t.errors.filter((e) => !/plugin is not implemented on 
   await t.close();
 }
 
+// 2g3. Guided tour: offered once on Home, every step points at a visible
+// button with its card fully on screen, and it can be replayed from the menu.
+for (const [label, opts, expected] of [
+  ["desktop", { width: 1280, height: 800 }, 6],
+  ["small laptop", { width: 1024, height: 640 }, 6],
+  ["phone", { width: 360, height: 640 }, 5],
+  ["android app", { width: 390, height: 780, platform: "android" }, null],
+  ["Play app", { width: 390, height: 780, platform: "android-play" }, 5],
+]) {
+  const t = await openTab(opts);
+  await t.go("/");
+  await t.ev("localStorage.removeItem('bb_tour_seen')");
+  await t.go("/", 6500);
+  const invited = await t.ev(`(()=>{const b=document.querySelector('.tour-invite .tour-btn--main');if(!b)return false;b.click();return true})()`);
+  const seen = [], bad = [];
+  for (let i = 0; i < 10; i++) {
+    await sleep(450); // spotlight glides to the next button
+    const s = await t.ev(`(()=>{const c=document.querySelector('.tour__card'),h=document.querySelector('.tour__spot');if(!c||!h)return null;
+      const k=c.getBoundingClientRect(),r=h.getBoundingClientRect();
+      const on=[...document.querySelectorAll('[data-tour]')].some(e=>{const q=e.getBoundingClientRect();return q.width>0&&Math.abs(q.left-6-r.left)<2&&Math.abs(q.top-6-r.top)<2&&Math.abs(q.width+12-r.width)<2});
+      const inside=k.left>=0&&k.top>=0&&k.right<=innerWidth+1&&k.bottom<=innerHeight+1;
+      const apart=k.top>=r.bottom||k.bottom<=r.top;
+      return {title:c.querySelector('h2').innerText,on,inside,apart,focus:document.activeElement===c}})()`);
+    if (!s) break;
+    seen.push(s.title);
+    if (!s.on || !s.inside || !s.apart || !s.focus) bad.push(JSON.stringify(s));
+    await t.ev("document.querySelector('.tour__card .tour-btn--main').click()");
+  }
+  check(`tour on ${label}: ${seen.length} steps, each on its button`, invited && bad.length === 0 && new Set(seen).size === seen.length &&
+    (expected ? seen.length === expected : seen.length >= 5) && realErrors(t).length === 0,
+    `invited=${invited} steps=[${seen}] ${bad[0] ?? ""} ${realErrors(t)[0] ?? ""}`);
+  await t.go("/", 6500);
+  const again = await t.ev("!!document.querySelector('.tour-invite')");
+  // replay: footer link on desktop, More menu on small screens
+  if (opts.width > 860) await t.ev("document.querySelector('.footer-tour').click()");
+  else {
+    await t.ev("document.querySelector('button.bottom-nav__item[aria-haspopup]').click()");
+    await sleep(400);
+    await t.ev("document.querySelector('button.more-sheet__link').click()");
+  }
+  await sleep(500);
+  const replay = await t.ev("!!document.querySelector('.tour__card') && !document.querySelector('.more-sheet')");
+  await t.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+  await sleep(200);
+  const closed = await t.ev("!document.querySelector('.tour')");
+  check(`tour on ${label}: not offered twice, replays from the menu, Esc closes`, !again && replay && closed, `again=${again} replay=${replay} closed=${closed}`);
+  await t.close();
+}
+
 // 2h. Admin portal (read-only), when credentials are given
 if (process.env.ADMIN_PHONE && process.env.ADMIN_PASSWORD) {
   const res = await fetch(BASE + "/api/admin/login", {
