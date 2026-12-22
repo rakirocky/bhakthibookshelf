@@ -91,3 +91,8 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
   accounts → activate ONE ₹29 book → owner licence-tester test purchase on phone → then activate all (plan_1 via bulk.mjs,
   GOOGLE_PLAY_SYNC_ACTIVATE=1 on prod, pm2 reload, "Sync to Google Play") → listing screenshots 3+5 + buy text → RTDN env
   (GOOGLE_PLAY_RTDN_AUDIENCE / _EMAIL, not set yet).
+- **Play badge + Android "Get app" bar DEPLOYED** `b8b9616` (owner OK 2026-12-22): footer = official Google Play badge, APK kept as a small
+  "Or download the APK file directly" link; Android phone browsers get a top bar (server decides from user agent; cookie bb_play_banner=hide
+  for 30 days after close/tap; hidden in our apps, admin, reader, checkout). Prod smoke 95/95.
+  Still to do from the reachability list: promoter/WhatsApp messages → Play link; Kannada Play listing + short description;
+  next app version: in-app review prompt, App Links (assetlinks.json), festival push notifications.

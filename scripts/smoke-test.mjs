@@ -448,6 +448,8 @@ for (const [label, opts, expected] of [
 // 2g4. Android phone browsers: "Get the app on Google Play" bar (not on
 // desktop, not inside our apps, not on admin), closes and stays closed; the
 // footer has the Play badge with a small direct-APK link under it.
+// Uses /books, not "/": on the live host the service worker re-fetches "/"
+// with the browser's real (desktop) user agent, ignoring the test's override.
 {
   const ANDROID_UA = "Mozilla/5.0 (Linux; Android 14; vivo 1938) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
   const PLAY = "https://play.google.com/store/apps/details?id=com.bhakthibookshelf.app";
@@ -459,7 +461,7 @@ for (const [label, opts, expected] of [
   for (const width of [320, 400]) {
     const t = await openTab({ width, height: 740, ua: ANDROID_UA });
     await clear(t);
-    await t.go("/");
+    await t.go("/books");
     const b = await t.ev(bar);
     check(`Android phone ${width}px: Play bar on top, links to the listing, no sideways scroll`,
       b && b.top === 0 && b.get === PLAY && !b.overflow && t.errors.length === 0, JSON.stringify(b) + (t.errors[0] ?? ""));
@@ -472,7 +474,7 @@ for (const [label, opts, expected] of [
     await t.ev("document.querySelector('.play-banner__close').click()");
     await sleep(300);
     const gone = !(await t.ev(bar));
-    await t.go("/");
+    await t.go("/festivals");
     const stays = !(await t.ev(bar));
     check("Play bar: close hides it, and it stays hidden on the next page", gone && stays, `gone=${gone} stays=${stays}`);
     await clear(t);
@@ -482,7 +484,7 @@ for (const [label, opts, expected] of [
     ["Play app", { platform: "android-play", width: 390, height: 780, ua: ANDROID_UA }]]) {
     const t = await openTab(opts);
     await clear(t);
-    await t.go("/");
+    await t.go("/books");
     const b = await t.ev(bar);
     check(`no Play bar on ${label}`, !b, JSON.stringify(b));
     await t.close();
