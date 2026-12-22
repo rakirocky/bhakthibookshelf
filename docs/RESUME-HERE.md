@@ -108,3 +108,6 @@ Full history: ~/.claude/projects/-home-lakshmikanths-hindu-website-hindu-religio
   Previews ~/Pictures/Daily-Devotion-Preview/. Changes UNCOMMITTED in the laptop working tree.
 - NEXT on owner "yes": commit + push; on prod `npm run migrate` (038), pm2 scale 1, build, scale 2, prod smoke; then check a gift
   card QR on prod opens https://bhakthibookshelf.in/redeem?code=... . Kannada strings pending client review.
+- **DEPLOYED 2026-12-22** (owner said yes): `dedd3b6` + fix `2c3d283` (gift links hidden in all app builds), migration 038 on prod,
+  backup /data/backups/pre-deploy-20261222-1751.dump, prod smoke 123/123 via tunnel. Still to verify with a real payment: owner
+  buys 1 gift copy (₹29) → email lists the code → card QR opens bhakthibookshelf.in/redeem → redeem on a second account.
