@@ -601,6 +601,9 @@ for (const [label, opts, expected] of [
     await t.go("/");
     const f = await t.ev(`({badge:document.querySelector('.footer-play-badge')?.href,img:(()=>{const i=document.querySelector('.footer-play-badge img');return i&&i.complete&&i.naturalWidth>0})(),
       apk:document.querySelector('.footer-apk-link')?.getAttribute('href'),old:!!document.querySelector('.footer-app-buttons > a.footer-app-button')})`);
+    // iPhone app on hold (owner, 2026-12-23): no "coming soon" button
+    const ios = await t.ev(`/iphone|\\bios\\b|app store/i.test(document.querySelector('footer')?.innerText ?? 'app store')`);
+    check("footer: no iPhone app button", ios === false, String(ios));
     check("footer: Google Play badge + small APK link", f.badge === PLAY && f.img && f.apk?.endsWith("/downloads/bhakthi-bookshelf.apk") && !f.old, JSON.stringify(f));
     await t.close();
   }

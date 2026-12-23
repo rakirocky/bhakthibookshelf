@@ -39,6 +39,10 @@ const APP_DOWNLOAD_URL = "https://bhakthibookshelf.in/downloads/bhakthi-bookshel
 const PLAY_STORE_URL: string | null = PLAY_STORE_LISTING_URL;
 const APP_STORE_URL: string | null = null;
 
+// iPhone app is on hold (owner, 2026-12-23): the "iPhone — coming soon"
+// button stays hidden. Set to true to show it again.
+const SHOW_IOS_COMING_SOON: boolean = false;
+
 export default async function Footer() {
   const t = await getT();
   const settings = await SettingsService.getSettings();
@@ -179,16 +183,16 @@ export default async function Footer() {
               </a>
             </div>
 
-            {/* no iOS build yet (needs a Mac / Xcode Cloud) — a disabled
-                placeholder until the App Store listing is live */}
-            <span
-              className="footer-app-button footer-app-button--soon"
-              aria-disabled="true"
-            >
-              <AppleIcon size={18} />
-              {t("footer.appIos")}
-              <small>{t("footer.comingSoon")}</small>
-            </span>
+            {SHOW_IOS_COMING_SOON && (
+              <span
+                className="footer-app-button footer-app-button--soon"
+                aria-disabled="true"
+              >
+                <AppleIcon size={18} />
+                {t("footer.appIos")}
+                <small>{t("footer.comingSoon")}</small>
+              </span>
+            )}
           </div>
         </div>
 
