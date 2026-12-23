@@ -75,6 +75,17 @@ if (!chrome) { fail("Chrome found", "install google-chrome"); finish(); }
 const port = 9500 + Math.floor(Math.random() * 400);
 const profile = mkdtempSync(join(tmpdir(), "smoke-"));
 const proc = spawn(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+// Always close Chrome, also when a check crashes or the run is interrupted
+// (Ctrl+C, closed terminal, timeout): one left behind on prod held ~400 MB
+// for a month. "exit" also fires after an uncaught error.
+process.on("exit", () => {
+  if (proc.exitCode === null && proc.signalCode === null) {
+    proc.kill();
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); // let Chrome finish writing its profile
+  }
+  try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome still flushing — temp dir, harmless */ }
+});
+for (const [sig, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.on(sig, () => process.exit(code));
 for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { await sleep(200); } }
 
 async function openTab({ platform, width = 1280, height = 900, cookies = [], ua } = {}) {
